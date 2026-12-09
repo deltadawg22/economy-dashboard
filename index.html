@@ -71,13 +71,46 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 [hidden]{display:none!important}
 .ck-note{font-size:12px;color:var(--muted);margin:24px 0 0}
 .ck-note a{color:inherit}
+:root{--usm-fg:var(--fg);--usm-muted:var(--muted);--usm-panel:var(--panel);--usm-line:var(--line);--usm-bg:var(--bg);--usm-pop:var(--pop);--usm-serif:var(--serif)}
+.usm{margin-top:14px}
+.usm-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 10px}
+.usm-btns{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.usm-lab{font-size:13px;color:var(--usm-muted);margin-right:2px}
+.usm-btn{font:inherit;font-size:13px;padding:6px 12px;border-radius:999px;border:1px solid var(--usm-line);background:var(--usm-panel);color:var(--usm-fg);cursor:pointer}
+.usm-btn:hover{border-color:var(--usm-muted)}
+.usm-btn.on{background:var(--usm-fg);color:var(--usm-bg);border-color:var(--usm-fg)}
+.usm-sel{font:inherit;font-size:13px;padding:6px 10px;border-radius:8px;border:1px solid var(--usm-line);background-color:var(--usm-panel);color:var(--usm-fg);max-width:100%}
+.usm-legend{max-width:420px;margin:0 0 6px}
+.usm-ltitle{font-size:13px;font-weight:600;margin:0 0 4px}
+.usm-grad{height:10px;border-radius:5px}
+.usm-lends{display:flex;justify-content:space-between;font-size:12px;color:var(--usm-muted);margin-top:3px}
+.usm-mid{font-weight:600;color:var(--usm-fg)}
+.usm-wrap{position:relative;background:var(--usm-panel);border:1px solid var(--usm-line);border-radius:10px;padding:10px}
+.usm-svg{display:block;width:100%;height:auto;max-height:560px}
+.usm-st{stroke:var(--usm-bg);stroke-width:1;cursor:pointer;transition:opacity .15s}
+.usm-st.on{stroke:var(--usm-fg);stroke-width:2.5}
+.usm-tt{position:absolute;z-index:10;pointer-events:none;background:var(--usm-pop);border:1px solid var(--usm-line);box-shadow:0 6px 24px rgba(0,0,0,.16);border-radius:8px;padding:4px 10px;font-size:12px;white-space:nowrap;color:var(--usm-fg)}
+.usm-tt[hidden]{display:none}
+.usm-hint{font-size:12px;color:var(--usm-muted);margin:6px 0 12px}
+.usm-panel{background:var(--usm-panel);border:1px solid var(--usm-line);border-radius:10px;padding:18px 20px}
+.usm-ph{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:0 0 10px}
+.usm-ph h3{font-family:var(--usm-serif);font-weight:400;font-size:24px;margin:0}
+.usm-psub{font-size:13px;color:var(--usm-muted)}
+.usm-row{display:grid;grid-template-columns:minmax(170px,1.2fr) minmax(70px,.5fr) minmax(0,2fr);gap:4px 14px;align-items:baseline;padding:8px 0;border-top:1px solid var(--usm-line)}
+.usm-rl{display:flex;align-items:center;gap:8px;font-size:14px}
+.usm-dot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.usm-rv b{font-family:var(--usm-serif);font-weight:400;font-size:22px;font-variant-numeric:tabular-nums}
+.usm-rx{font-size:12px;color:var(--usm-muted)}
+.usm-verdict{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--usm-line);font-weight:600}
+.usm-src{font-size:11px;color:var(--usm-muted);margin:8px 0 0}
+@media (max-width:560px){.usm-row{grid-template-columns:1fr auto}.usm-rx{grid-column:1/-1}}
 </style>
 </head>
 <body>
 <div class="ck">
   <h1 class="ck-title">Economy check-up</h1>
   <p class="ck-sub">Sixteen signs that show how the U.S. economy, housing market, job market and household budgets are doing. Each bar shows where the latest number sits between healthy and warning. Point at (or tap) any bar or chart for details.</p>
-  <nav class="ck-nav" aria-label="Jump to a section"><button type="button" data-go="synopsis">Summary</button><button type="button" data-go="economy">The economy</button><button type="button" data-go="mortgage-risk">Mortgage risk</button><button type="button" data-go="early-warning">Job market early warning</button><button type="button" data-go="household">Credit cards and savings</button></nav>
+  <nav class="ck-nav" aria-label="Jump to a section"><button type="button" data-go="synopsis">Summary</button><button type="button" data-go="economy">The economy</button><button type="button" data-go="mortgage-risk">Mortgage risk</button><button type="button" data-go="early-warning">Job market early warning</button><button type="button" data-go="household">Credit cards and savings</button><button type="button" data-go="states">State by state</button></nav>
 
   <section class="ck-syn" id="synopsis">
     <h2 class="ck-syn-h">What's going on in the economy</h2>
@@ -118,11 +151,159 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
   <p class="ck-secd">How families are handling their bills. Late payments, debts written off and people who can only pay the minimum show strain; savings show how much cushion households have left.</p>
   <div class="ck-grid" data-ids="card_delinquency,card_chargeoffs,min_payment,avg_card_debt,saving_rate"></div>
 
-  <p class="ck-note">Color zones are rough rules of thumb, not official cutoffs. Sources: U.S. Labor Department and Bureau of Labor Statistics, Census Bureau, Bureau of Economic Analysis, Freddie Mac, U.S. Treasury, the Federal Reserve and Philadelphia Fed, and S&amp;P Case-Shiller (via <a href="https://fred.stlouisfed.org/">FRED</a>), the Mortgage Bankers Association and TransUnion. Updated weekly; monthly and quarterly figures change only when new data is released. Not financial advice.</p>
+  <h2 class="ck-sec" id="states">State by state</h2>
+  <p class="ck-secd">How each state's economy compares with the nation: unemployment, job growth, layoff claims, home prices and home building. Blue states are doing better than the U.S. on the measure you pick; red states are doing worse.</p>
+  <div id="usmap"><p class="ck-secd">Loading map…</p></div>
+
+  <p class="ck-note">Color zones are rough rules of thumb, not official cutoffs. Sources: U.S. Labor Department and Bureau of Labor Statistics, Census Bureau, Bureau of Economic Analysis, Freddie Mac, U.S. Treasury, the Federal Reserve and Philadelphia Fed, and S&amp;P Case-Shiller (via <a href="https://fred.stlouisfed.org/">FRED</a>), the Mortgage Bankers Association, TransUnion and FHFA. State outlines: U.S. Census Bureau. Updated weekly; monthly and quarterly figures change only when new data is released. Not financial advice.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
 <script>
+window.USMAP_METRICS = [
+  {key: 'ur', label: 'Unemployment', long: 'Unemployment rate', better: 'low', center: 'us', fmt: (v) => v.toFixed(1) + '%'},
+  {key: 'jobs_yoy', label: 'Job growth', long: 'Job growth over the past year', better: 'high', center: 'us', fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  {key: 'claims_chg', label: 'Layoff claims', long: 'New jobless claims vs the same week a year ago', better: 'low', center: 0, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  {key: 'hpi_yoy', label: 'Home prices', long: 'Home price change over the past year', better: 'high', center: 'us', fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  {key: 'permits_chg', label: 'Home building', long: 'Building permits, last 12 months vs the 12 before', better: 'high', center: 0, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'}
+];
+
+window.buildUSMap = function (root, stateRows, mapRows, opts) {
+  opts = opts || {};
+  const M = window.USMAP_METRICS;
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const mark = (e, field, code) => { if (opts.marks) { e.dataset.source = opts.marks; e.dataset.field = field; e.dataset.where = 'code=' + code; } return e; };
+  const byFips = {}, byCode = {};
+  for (const r of stateRows) { if (r.fips) byFips[r.fips] = r; byCode[r.code] = r; }
+  const us = byCode.US || {};
+  const state = root._usmapState || (root._usmapState = {metric: 'ur', sel: null, hover: null});
+  root.replaceChildren();
+  root.classList.add('usm');
+
+  const bar = mk('div', 'usm-bar');
+  const btns = mk('div', 'usm-btns'); btns.setAttribute('role', 'group'); btns.setAttribute('aria-label', 'Color the map by');
+  const lab = mk('span', 'usm-lab', 'Color by:'); btns.appendChild(lab);
+  for (const m of M) {
+    const b = mk('button', 'usm-btn' + (m.key === state.metric ? ' on' : ''), m.label);
+    b.type = 'button'; b.setAttribute('aria-pressed', m.key === state.metric ? 'true' : 'false');
+    b.addEventListener('click', () => { state.metric = m.key; window.buildUSMap(root, stateRows, mapRows, opts); });
+    btns.appendChild(b);
+  }
+  const sel = mk('select', 'usm-sel'); sel.setAttribute('aria-label', 'Choose a state');
+  sel.appendChild(new Option('United States (whole country)', ''));
+  for (const r of stateRows.filter((r) => r.code !== 'US').sort((a, b) => a.name.localeCompare(b.name))) sel.appendChild(new Option(r.name, r.code));
+  sel.value = state.sel || '';
+  sel.addEventListener('change', () => { state.sel = sel.value || null; paint(); showPanel(state.sel); });
+  bar.append(btns, sel);
+  root.appendChild(bar);
+
+  const metric = M.find((m) => m.key === state.metric);
+  const vals = stateRows.filter((r) => r.code !== 'US' && r[metric.key] != null).map((r) => r[metric.key]);
+  const center = metric.center === 'us' ? (us[metric.key] != null ? us[metric.key] : d3.median(vals)) : metric.center;
+  const devs = vals.map((v) => Math.abs(v - center)).sort((a, b) => a - b);
+  const span = Math.max(devs[Math.floor(devs.length * 0.9)] || 1, 0.1);
+  const STRONG = '#2f6fd0', WEAK = '#d64545', MID = '#d9d9d4';
+  const color = (v) => {
+    if (v == null) return '#9a9a9a';
+    let t = Math.max(-1, Math.min(1, (v - center) / span));
+    if (metric.better === 'low') t = -t;
+    return t >= 0 ? d3.interpolateRgb(MID, STRONG)(t) : d3.interpolateRgb(MID, WEAK)(-t);
+  };
+
+  const legend = mk('div', 'usm-legend');
+  const gb = mk('div', 'usm-grad');
+  gb.style.background = 'linear-gradient(90deg,' + WEAK + ',' + MID + ',' + STRONG + ')';
+  const lw = mk('span', null, 'Weaker'); const ls = mk('span', null, 'Stronger');
+  const lc = mk('span', 'usm-mid', (metric.center === 'us' ? 'U.S. ' + metric.fmt(center) : 'No change'));
+  const ends = mk('div', 'usm-lends'); ends.append(lw, lc, ls);
+  legend.append(mk('p', 'usm-ltitle', metric.long), gb, ends);
+  root.appendChild(legend);
+
+  const wrap = mk('div', 'usm-wrap');
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 975 610'); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Map of U.S. states colored by ' + metric.long.toLowerCase() + '. Choose a state from the list for details.');
+  svg.classList.add('usm-svg');
+  const paths = {};
+  for (const s of mapRows) {
+    const r = byFips[s.fips];
+    const p = document.createElementNS(NS, 'path');
+    p.setAttribute('d', s.d); p.setAttribute('class', 'usm-st');
+    p.style.fill = color(r ? r[metric.key] : null);
+    p.addEventListener('pointerenter', (ev) => { state.hover = r ? r.code : null; tip(ev, r); paint(); if (!state.sel) showPanel(state.hover); });
+    p.addEventListener('pointermove', (ev) => tip(ev, r));
+    p.addEventListener('pointerleave', () => { state.hover = null; tt.hidden = true; paint(); if (!state.sel) showPanel(null); });
+    p.addEventListener('click', () => { if (!r) return; state.sel = state.sel === r.code ? null : r.code; sel.value = state.sel || ''; paint(); showPanel(state.sel); });
+    svg.appendChild(p); if (r) paths[r.code] = p;
+  }
+  wrap.appendChild(svg);
+  const tt = mk('div', 'usm-tt'); tt.hidden = true; wrap.appendChild(tt);
+  root.appendChild(wrap);
+  const hint = mk('p', 'usm-hint', 'Point at a state for a quick look, or tap/click it (or pick it from the list) to keep its snapshot open. Click it again to go back to the whole country.');
+  root.appendChild(hint);
+  const panel = mk('div', 'usm-panel'); root.appendChild(panel);
+
+  function paint() {
+    for (const code in paths) {
+      const on = code === state.sel || code === state.hover;
+      paths[code].classList.toggle('on', on);
+      if (on) paths[code].parentNode.appendChild(paths[code]);
+    }
+  }
+  function tip(ev, r) {
+    if (!r) { tt.hidden = true; return; }
+    const v = r[metric.key];
+    tt.replaceChildren(mk('b', null, r.name), document.createTextNode(' · ' + metric.label + ': ' + (v == null ? 'n/a' : metric.fmt(v))));
+    tt.hidden = false;
+    const box = wrap.getBoundingClientRect(); const tw = tt.offsetWidth;
+    tt.style.left = Math.max(0, Math.min(box.width - tw, ev.clientX - box.left - tw / 2)) + 'px';
+    tt.style.top = Math.max(0, ev.clientY - box.top - 44) + 'px';
+  }
+  function cmp(m, r) {
+    const v = r[m.key]; if (v == null) return null;
+    const c = m.center === 'us' ? us[m.key] : m.center; if (c == null) return null;
+    if (Math.abs(v - c) < 0.05) return 0;
+    return (m.better === 'low' ? v < c : v > c) ? 1 : -1;
+  }
+  function line(label, valueEl, extra, good) {
+    const row = mk('div', 'usm-row');
+    const dot = mk('span', 'usm-dot'); dot.style.background = good === 1 ? STRONG : good === -1 ? WEAK : MID;
+    const l = mk('span', 'usm-rl'); l.append(dot, document.createTextNode(label));
+    const v = mk('span', 'usm-rv'); v.appendChild(valueEl);
+    const e = mk('span', 'usm-rx', extra || '');
+    row.append(l, v, e); return row;
+  }
+  const num = (field, code, text) => mark(mk('b', null, text), field, code);
+  function showPanel(code) {
+    panel.replaceChildren();
+    const r = code ? byCode[code] : us;
+    if (!r) return;
+    const head = mk('div', 'usm-ph');
+    head.append(mk('h3', null, code ? r.name : 'United States'), mk('span', 'usm-psub', code ? 'Snapshot vs the whole country' : 'National figures · pick a state to compare'));
+    panel.appendChild(head);
+    const c = r.code;
+    if (r.ur != null) panel.appendChild(line('Unemployment rate', num('ur', c, r.ur.toFixed(1) + '%'),
+      (code ? 'U.S. ' + us.ur.toFixed(1) + '% · ' : '') + (r.ur_prior != null ? r.ur_prior_date + ': ' + r.ur_prior.toFixed(1) + '%' : '') + ' · ' + r.ur_date, code ? cmp(M[0], r) : 0));
+    if (r.jobs_yoy != null) panel.appendChild(line('Jobs, past year', num('jobs_yoy', c, M[1].fmt(r.jobs_yoy)),
+      (code ? 'U.S. ' + M[1].fmt(us.jobs_yoy) + ' · ' : '') + (r.jobs_level ? Math.round(r.jobs_level / 1000).toLocaleString('en-US') + 'K jobs · ' : '') + r.jobs_date, code ? cmp(M[1], r) : 0));
+    if (r.claims != null) panel.appendChild(line('New jobless claims (layoffs)', num('claims', c, r.claims.toLocaleString('en-US')),
+      'week ending ' + r.claims_date + (r.claims_chg != null ? ' · ' + M[2].fmt(r.claims_chg) + ' vs a year ago' : ''), cmp(M[2], r)));
+    if (r.hpi_yoy != null) panel.appendChild(line('Home prices, past year', num('hpi_yoy', c, M[3].fmt(r.hpi_yoy)),
+      (code ? 'U.S. ' + M[3].fmt(us.hpi_yoy) + ' · ' : '') + r.hpi_date, code ? cmp(M[3], r) : 0));
+    if (r.permits_12m != null) panel.appendChild(line('Home building permits', num('permits_12m', c, r.permits_12m.toLocaleString('en-US')),
+      'homes, ' + r.permits_date + (r.permits_chg != null ? ' · ' + M[4].fmt(r.permits_chg) + ' vs prior 12 months' : ''), cmp(M[4], r)));
+    if (code) {
+      const scores = M.map((m) => cmp(m, r)).filter((x) => x != null);
+      const good = scores.filter((x) => x === 1).length, bad = scores.filter((x) => x === -1).length;
+      const verdict = good >= 4 ? 'Doing better than the nation on most measures.' : bad >= 4 ? 'Doing worse than the nation on most measures.' : good > bad ? 'A bit stronger than the nation overall.' : bad > good ? 'A bit weaker than the nation overall.' : 'About in line with the nation.';
+      panel.appendChild(mk('p', 'usm-verdict', 'Stronger on ' + good + ' of ' + scores.length + ', weaker on ' + bad + '. ' + verdict));
+    }
+    panel.appendChild(mk('p', 'usm-src', 'Sources: BLS (unemployment, jobs), U.S. Labor Department (jobless claims, not seasonally adjusted), FHFA (home prices), Census Bureau (permits), via FRED. Blue dot = stronger than the U.S. (or than a year ago for claims and permits), red = weaker.'));
+  }
+  paint(); showPanel(state.sel);
+};
+
 const CFG = {
   claims:        {min: 150000, max: 350000, cuts: [['ok', 250000], ['warn', 300000], ['bad', 350000]], words: {ok: 'Strong', warn: 'Softening', bad: 'Weak'}, fmt: (v) => Math.round(v / 1000) + 'K'},
   home_prices:   {min: -10, max: 10, cuts: [['bad', -3], ['warn', 1], ['ok', 10]], words: {ok: 'Steady', warn: 'Flat', bad: 'Falling'}, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
@@ -305,6 +486,9 @@ async function load() {
     for (const r of sum.filter((r) => r.part === 'point')) { const d = el('div', 'ck-syn-pt'); d.append(el('h3', null, r.title), el('p', null, r.text)); pts.appendChild(d); }
     if (meta && meta.updated) document.getElementById('updated').textContent = 'Rewritten each week from the latest numbers and news. Last updated ' + new Date(meta.updated).toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'}) + '.';
     renderAll();
+    Promise.all([get('state_data.json'), get('us_states_map.json')]).then(([sd, mp]) => {
+      window.buildUSMap(document.getElementById('usmap'), sd.rows, mp.rows, {});
+    }).catch(() => { document.getElementById('usmap').textContent = 'The state map could not be loaded. Please refresh the page.'; });
     let w = window.innerWidth;
     window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; renderAll(); } });
   } catch (e) {
