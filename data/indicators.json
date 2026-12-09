@@ -1,0 +1,101 @@
+[
+ {
+  "id": "claims",
+  "value": 181000,
+  "prior": null,
+  "as_of": "Week ending 2026-11-28",
+  "prior_as_of": null,
+  "source": "U.S. Labor Department, initial jobless claims (FRED ICSA)",
+  "why": "Employers are holding on to workers: economists call it a \"low-hire, low-fire\" job market, where layoffs are rare but hiring is slow. Strong consumer demand has kept jobs steady despite the energy shock from the war with Iran."
+ },
+ {
+  "id": "home_prices",
+  "value": 2.1,
+  "prior": null,
+  "as_of": "Sep 2026 vs Sep 2025",
+  "prior_as_of": null,
+  "source": "S&P Cotality Case-Shiller U.S. National Index, not seasonally adjusted (FRED CSUSHPINSA): 335.754 vs 328.938",
+  "why": "High mortgage rates have thinned out buyers, but many owners with cheap older loans don't want to sell, so few homes are for sale. Those two forces roughly cancel out, leaving prices nearly flat."
+ },
+ {
+  "id": "yield_spread",
+  "value": 0.22,
+  "prior": 0.59,
+  "as_of": "2026-12-03",
+  "prior_as_of": "2025-12-04",
+  "source": "10-year minus 2-year Treasury yield (FRED T10Y2Y)",
+  "why": "Short-term yields jumped as markets bet the Federal Reserve will raise rates to fight inflation. Much of that inflation comes from higher oil and fuel prices since the Iran war began in February 2026."
+ },
+ {
+  "id": "permits",
+  "value": -8.7,
+  "prior": null,
+  "as_of": "Oct 2026 vs Oct 2025",
+  "prior_as_of": null,
+  "source": "U.S. Census Bureau, building permits (FRED PERMIT)",
+  "why": "With mortgage rates above 7%, fewer people can afford a new home, so builders are pulling back, especially on single-family houses."
+ },
+ {
+  "id": "mortgage_rate",
+  "value": 7.21,
+  "prior": 6.19,
+  "as_of": "Week of 2026-12-03",
+  "prior_as_of": "Same week, 2025",
+  "source": "Freddie Mac 30-year fixed rate (FRED MORTGAGE30US)",
+  "why": "Mortgage rates follow the 10-year Treasury yield, which neared 5% as war-driven energy prices (Iran and Ukraine) pushed inflation up, the Fed signaled possible rate hikes, and heavy government and corporate borrowing added pressure. Rates had briefly dipped near 6% in February, before the Iran war."
+ },
+ {
+  "id": "arm_share",
+  "value": 10.8,
+  "prior": null,
+  "as_of": "Oct 2026 average",
+  "prior_as_of": null,
+  "source": "Mortgage Bankers Association, adjustable-rate share of applications",
+  "why": "With fixed rates near a three-year high, more buyers are choosing adjustable loans, whose starting rates are about a point lower, to keep monthly payments down."
+ },
+ {
+  "id": "delinquency",
+  "value": 4.42,
+  "prior": null,
+  "as_of": "Q3 2026",
+  "prior_as_of": null,
+  "source": "Mortgage Bankers Association National Delinquency Survey, seasonally adjusted",
+  "why": "Late payments are concentrated in FHA loans, which serve many first-time and lower-income buyers. Rising insurance, property taxes and everyday prices, plus stricter FHA rules for loan modifications, have pushed more of these borrowers behind."
+ },
+ {
+  "id": "continuing_claims",
+  "value": 1730000,
+  "prior": 1932000,
+  "as_of": "Week ending 2026-11-21",
+  "prior_as_of": "Week ending 2025-11-22",
+  "source": "U.S. Labor Department, continuing (insured unemployment) claims, seasonally adjusted (FRED CCSA)",
+  "why": "About 1.7 million people are still collecting unemployment benefits, down from about 1.9 million a year ago, so most people who lose a job are finding new work fairly quickly. The number ticked up in November, which is worth watching."
+ },
+ {
+  "id": "job_openings",
+  "value": 7739000,
+  "prior": 7170000,
+  "as_of": "Oct 2026",
+  "prior_as_of": "Oct 2025",
+  "source": "U.S. Bureau of Labor Statistics, JOLTS job openings (FRED JTSJOL)",
+  "why": "Employers posted 7.7 million openings in October, the most since May 2024, helped by holiday staffing in stores and shipping. But actual hiring hasn't picked up: employers cut 6,000 jobs overall in November."
+ },
+ {
+  "id": "temp_help",
+  "value": 1.8,
+  "prior": null,
+  "as_of": "Nov 2026 vs Nov 2025",
+  "prior_as_of": null,
+  "source": "U.S. Bureau of Labor Statistics, temporary help services employment (FRED TEMPHELPS): 2,510,100 vs 2,465,500",
+  "why": "Temp-agency jobs shrank through 2025 but have grown again this year, a sign companies still need extra hands. Businesses usually cut temp workers first when they expect a slowdown, so a renewed drop would be an early warning."
+ },
+ {
+  "id": "workweek",
+  "value": 34.4,
+  "prior": 34.3,
+  "as_of": "Nov 2026",
+  "prior_as_of": "Nov 2025",
+  "source": "U.S. Bureau of Labor Statistics, average weekly hours, all private employees (FRED AWHAETP)",
+  "why": "The average private-sector workweek has held at 34.4 hours since August, the highest in two years. Employers usually cut hours before they cut jobs, so steady hours suggest they still have enough work."
+ }
+]

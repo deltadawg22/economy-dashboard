@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Economy Check-Up</title>
+<meta name="description" content="A plain-English, weekly-updated check-up of the U.S. economy, housing market and job market.">
+<style>
+:root{--bg:#ffffff;--panel:#f7f7f5;--fg:#1a1a1a;--muted:#666666;--line:#e4e4df;--axis:#c2c2c2;--pop:#ffffff;--series:#257de0;
+--ck-ok:#1e9e3e;--ck-warn:#f0a500;--ck-bad:#d93636;--ck-ok-ink:#ffffff;--ck-warn-ink:#3a2700;--ck-bad-ink:#ffffff;
+--serif:Georgia,"Times New Roman",serif;--sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+@media (prefers-color-scheme:dark){:root{--bg:#191919;--panel:#222222;--fg:#efefef;--muted:#a0a0a0;--line:#343434;--axis:#4a4a4a;--pop:#2a2a2a;--series:#4c9bf0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:15px;line-height:1.5}
+.ck{max-width:1120px;margin:0 auto;padding:32px 20px 48px}
+.ck-title{font-family:var(--serif);font-weight:400;font-size:34px;margin:0 0 6px}
+.ck-sub{color:var(--muted);margin:0 0 14px;max-width:720px}
+.ck-nav{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}
+.ck-nav button{font:inherit;font-size:13px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--fg);cursor:pointer}
+.ck-nav button:hover{border-color:var(--muted)}
+.ck-syn{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px;margin:0 0 22px;scroll-margin-top:16px}
+.ck-syn-h{font-size:18px;font-weight:600;margin:0 0 6px}
+.ck-syn-lead{font-family:var(--serif);font-size:20px;line-height:1.4;margin:0 0 16px}
+.ck-syn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:16px 24px}
+.ck-syn-pt h3{font-size:15px;font-weight:600;margin:0 0 4px}
+.ck-syn-pt p{margin:0;line-height:1.55}
+.ck-syn-upd{font-size:12px;color:var(--muted);margin:16px 0 0}
+.ck-glance{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 24px;margin:0 0 8px}
+.ck-counts{display:flex;flex-wrap:wrap;gap:8px}
+.ck-count{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 14px;font-size:13px;color:var(--muted);display:flex;align-items:baseline;gap:8px}
+.ck-count b{font-family:var(--serif);font-weight:400;font-size:26px;color:var(--fg)}
+.ck-dot{width:10px;height:10px;border-radius:50%;display:inline-block;align-self:center}
+.ck-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--muted)}
+.ck-legend span{display:flex;align-items:center;gap:6px}
+.ck-sw{width:10px;height:10px;border-radius:2px;display:inline-block}
+.ck-sec{font-family:var(--serif);font-weight:400;font-size:26px;margin:36px 0 0;scroll-margin-top:16px}
+.ck-secd{color:var(--muted);margin:4px 0 0;max-width:720px}
+.ck-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:14px;margin-top:14px}
+.ck-row{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;min-width:0}
+.ck-hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.ck-name{font-weight:600;margin:0}
+.ck-q{color:var(--muted);font-size:13px;margin:2px 0 0}
+.ck-pill{font-size:12px;font-weight:600;padding:4px 12px;border-radius:999px;white-space:nowrap;flex-shrink:0}
+.ck-big{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px;margin:10px 0 0;min-height:1.6em}
+.ck-bigv{font-family:var(--serif);font-size:34px;line-height:1.1;font-variant-numeric:tabular-nums}
+.ck-delta{font-size:13px;color:var(--muted)}
+.ck-asof{font-size:12px;color:var(--muted);margin:2px 0 0}
+.ck-meter{position:relative;margin:18px 0 4px;height:14px;cursor:pointer}
+.ck-meter::before{content:'';position:absolute;left:0;right:0;top:-20px;bottom:-22px}
+.ck-trk{display:flex;gap:2px;height:14px}
+.ck-trk span{height:14px}
+.ck-now{position:absolute;top:-5px;width:5px;height:24px;background:var(--fg);border-radius:3px;transform:translateX(-50%);box-shadow:0 0 0 2px var(--panel)}
+.ck-prior{position:absolute;top:0;width:14px;height:14px;border:3px solid var(--fg);border-radius:50%;background:var(--panel);transform:translateX(-50%)}
+.ck-ref{position:absolute;top:-3px;height:20px;border-left:2px dashed var(--fg);transform:translateX(-50%)}
+.ck-lowl{position:absolute;top:20px;transform:translateX(-50%);font-size:12px;color:var(--muted);white-space:nowrap}
+.ck-ends{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:24px}
+.ck-trend-h{font-size:12px;color:var(--muted);margin:18px 0 2px;padding-top:12px;border-top:1px solid var(--line)}
+.ck-trend{position:relative;min-height:100px;cursor:crosshair}
+.ck-trend svg{display:block}
+.ck-trend .tick text{fill:var(--muted);font-size:11px}
+.ck-trend .domain,.ck-trend .tick line{stroke:var(--axis)}
+.ck-tip,.ck-ttip{position:absolute;z-index:10;pointer-events:none;background:var(--pop);border:1px solid var(--line);box-shadow:0 6px 24px rgba(0,0,0,.16);border-radius:8px;color:var(--fg)}
+.ck-tip{top:46px;width:min(340px,100%);padding:10px 14px;font-size:13px;line-height:1.5}
+.ck-tip p{margin:0 0 4px}
+.ck-tip-h{font-weight:600;font-size:15px}
+.ck-tip-m{color:var(--muted)}
+.ck-tip-why{margin:6px 0!important;padding:6px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.ck-tip-z{display:flex;align-items:center;gap:6px;margin:0 0 2px}
+.ck-tip-z.on{font-weight:600}
+.ck-ttip{top:0;padding:4px 8px;font-size:12px;white-space:nowrap}
+[hidden]{display:none!important}
+.ck-note{font-size:12px;color:var(--muted);margin:24px 0 0}
+.ck-note a{color:inherit}
+</style>
+</head>
+<body>
+<div class="ck">
+  <h1 class="ck-title">Economy check-up</h1>
+  <p class="ck-sub">Eleven signs that show how the U.S. economy, housing market and job market are doing. Each bar shows where the latest number sits between healthy and warning. Point at (or tap) any bar or chart for details.</p>
+  <nav class="ck-nav" aria-label="Jump to a section"><button type="button" data-go="synopsis">Summary</button><button type="button" data-go="economy">The economy</button><button type="button" data-go="mortgage-risk">Mortgage risk</button><button type="button" data-go="early-warning">Job market early warning</button></nav>
+
+  <section class="ck-syn" id="synopsis">
+    <h2 class="ck-syn-h">What's going on in the economy</h2>
+    <p class="ck-syn-lead" id="syn-lead">Loading…</p>
+    <div class="ck-syn-grid" id="syn-points"></div>
+    <p class="ck-syn-upd" id="updated">Rewritten each week from the latest numbers and news.</p>
+  </section>
+
+  <div class="ck-glance">
+    <div class="ck-counts">
+      <div class="ck-count"><b id="count-ok">—</b><span class="ck-dot" style="background:var(--ck-ok)"></span>healthy</div>
+      <div class="ck-count"><b id="count-warn">—</b><span class="ck-dot" style="background:var(--ck-warn)"></span>caution</div>
+      <div class="ck-count"><b id="count-bad">—</b><span class="ck-dot" style="background:var(--ck-bad)"></span>warning</div>
+    </div>
+    <div class="ck-legend">
+      <span><span style="width:4px;height:14px;background:var(--fg);border-radius:2px;display:inline-block"></span>Latest</span>
+      <span><span style="width:12px;height:12px;border:3px solid var(--fg);border-radius:50%;display:inline-block"></span>About a year ago</span>
+      <span><span style="height:14px;border-left:2px dashed var(--fg);display:inline-block"></span>2005 housing bubble</span>
+      <span><span class="ck-sw" style="background:var(--ck-ok)"></span>Healthy</span>
+      <span><span class="ck-sw" style="background:var(--ck-warn)"></span>Caution</span>
+      <span><span class="ck-sw" style="background:var(--ck-bad)"></span>Warning</span>
+    </div>
+  </div>
+
+  <h2 class="ck-sec" id="economy">The economy</h2>
+  <p class="ck-secd">The big picture: layoffs, home prices, what investors expect, home building and the cost of a mortgage.</p>
+  <div class="ck-grid" data-ids="claims,home_prices,yield_spread,permits,mortgage_rate"></div>
+
+  <h2 class="ck-sec" id="mortgage-risk">Mortgage risk (the 2008 warning signs)</h2>
+  <p class="ck-secd">Before the 2008 crash, many loans reset to higher payments and homeowners fell behind. These two signs track whether that is happening again.</p>
+  <div class="ck-grid" data-ids="arm_share,delinquency"></div>
+
+  <h2 class="ck-sec" id="early-warning">Early warning: the job market</h2>
+  <p class="ck-secd">Companies usually stop hiring, cut temp workers and trim hours before they lay people off. These four signs can show trouble months before layoffs do.</p>
+  <div class="ck-grid" data-ids="continuing_claims,job_openings,temp_help,workweek"></div>
+
+  <p class="ck-note">Color zones are rough rules of thumb, not official cutoffs. Sources: U.S. Labor Department and Bureau of Labor Statistics, Census Bureau, Freddie Mac, U.S. Treasury and S&amp;P Case-Shiller (via <a href="https://fred.stlouisfed.org/">FRED</a>), and the Mortgage Bankers Association. Updated weekly; monthly and quarterly figures change only when new data is released. Not financial advice.</p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+<script>
+const CFG = {
+  claims:        {min: 150000, max: 350000, cuts: [['ok', 250000], ['warn', 300000], ['bad', 350000]], words: {ok: 'Strong', warn: 'Softening', bad: 'Weak'}, fmt: (v) => Math.round(v / 1000) + 'K'},
+  home_prices:   {min: -10, max: 10, cuts: [['bad', -3], ['warn', 1], ['ok', 10]], words: {ok: 'Steady', warn: 'Flat', bad: 'Falling'}, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  yield_spread:  {min: -1, max: 1.5, cuts: [['bad', 0], ['warn', 0.5], ['ok', 1.5]], words: {ok: 'Normal', warn: 'Worth watching', bad: 'Inverted'}, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(2)},
+  permits:       {min: -20, max: 20, cuts: [['bad', -10], ['warn', 0], ['ok', 20]], words: {ok: 'Growing', warn: 'Slowing', bad: 'Falling fast'}, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  mortgage_rate: {min: 3, max: 8, cuts: [['ok', 5], ['warn', 7], ['bad', 8]], words: {ok: 'Affordable', warn: 'Elevated', bad: 'Expensive'}, fmt: (v) => v.toFixed(2) + '%'},
+  arm_share:     {min: 0, max: 40, cuts: [['ok', 10], ['warn', 20], ['bad', 40]], words: {ok: 'Low', warn: 'Moderate', bad: 'High'}, fmt: (v) => v.toFixed(1) + '%', ref: 35, refLabel: '35%'},
+  delinquency:   {min: 2, max: 8, cuts: [['ok', 4], ['warn', 6], ['bad', 8]], words: {ok: 'Low', warn: 'Elevated', bad: 'High'}, fmt: (v) => v.toFixed(2) + '%'},
+  continuing_claims: {min: 1400000, max: 3000000, cuts: [['ok', 2000000], ['warn', 2400000], ['bad', 3000000]], words: {ok: 'Finding work', warn: 'Slower to rehire', bad: 'Stuck jobless'}, fmt: (v) => (v / 1e6).toFixed(2) + 'M'},
+  job_openings:  {min: 4000000, max: 10000000, cuts: [['bad', 5500000], ['warn', 6800000], ['ok', 10000000]], words: {ok: 'Plenty of openings', warn: 'Fewer openings', bad: 'Openings drying up'}, fmt: (v) => (v / 1e6).toFixed(1) + 'M'},
+  temp_help:     {min: -10, max: 10, cuts: [['bad', -4], ['warn', 0], ['ok', 10]], words: {ok: 'Growing', warn: 'Shrinking', bad: 'Falling fast'}, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  workweek:      {min: 33.6, max: 34.8, cuts: [['bad', 34.0], ['warn', 34.2], ['ok', 34.8]], words: {ok: 'Steady hours', warn: 'Hours slipping', bad: 'Hours cut'}, fmt: (v) => v.toFixed(1) + ' hrs'}
+};
+const ABOUT = {
+  claims: {name: 'Jobs', full: 'Jobs (new jobless claims)', q: 'Are many people being laid off? (new jobless claims per week)', ends: ['Few layoffs', 'Many layoffs'], text: 'New unemployment claims filed each week. Low numbers mean few layoffs. A steady climb toward 300K has often come before recessions.'},
+  home_prices: {name: 'Home prices', q: 'Are home values holding up? (change over one year)', ends: ['Falling', 'Rising'], text: 'How much the average U.S. home price changed over the past year. Falling prices can mean owners are being forced to sell.'},
+  yield_spread: {name: 'Bond market mood', q: 'Do investors expect a recession? (10-year minus 2-year Treasury yield)', ends: ['Expecting recession', 'Relaxed'], text: 'The gap between 10-year and 2-year Treasury yields. When it turns negative (inverted), investors expect trouble. That has happened before most recent recessions.'},
+  permits: {name: 'New home building', full: 'New home building (permits)', q: 'Are builders planning new homes? (permits, change over one year)', ends: ['Building much less', 'Building more'], text: 'Builders file permits before they start, so this shows where home building is headed. A sharp drop often comes early in a slowdown.'},
+  mortgage_rate: {name: 'Mortgage rates', q: 'How expensive is it to borrow for a home? (30-year fixed)', ends: ['Cheap (3%)', 'Costly (8%)'], text: 'The average 30-year fixed mortgage rate. Higher rates make homes less affordable and slow down sales and building.'},
+  arm_share: {name: 'Adjustable-rate loans', q: 'How many new loans could jump to higher payments later? (share of applications)', ends: ['0%', '40% of loans'], text: 'Share of new mortgage applications with adjustable rates, which can reset to higher payments later. It peaked at 35% in 2005, before the 2008 crash.'},
+  delinquency: {name: 'Missed payments', q: 'How many homeowners are behind on their mortgage? (share of loans)', ends: ['2% behind', '8% behind'], text: 'Share of home loans with late payments. A rising number means more households are struggling to keep up.'},
+  continuing_claims: {name: 'People still on unemployment', q: 'Are laid-off workers finding new jobs? (continuing jobless claims)', ends: ['Finding work fast', 'Stuck without work'], text: 'How many people keep collecting unemployment after their first week. If this climbs steadily, laid-off workers are having trouble finding new jobs, which often happens before layoffs spread.'},
+  job_openings: {name: 'Job openings', q: 'Are employers still trying to hire? (open positions)', ends: ['Few openings', 'Many openings'], text: 'How many jobs employers are trying to fill. Companies usually stop posting jobs before they start laying people off, so a steady drop is an early warning.'},
+  temp_help: {name: 'Temp-agency jobs', q: 'Are companies keeping their temporary workers? (change over one year)', ends: ['Cutting temps', 'Adding temps'], text: 'Change over one year in the number of people working through temp agencies. Businesses cut temps first when they expect slower times, so this often falls months before layoffs.'},
+  workweek: {name: 'Average workweek', q: 'Are employers cutting hours? (hours per week, private jobs)', ends: ['Fewer hours', 'More hours'], text: 'Average hours worked per week by private-sector employees. Employers trim hours before they cut jobs, so a falling workweek is an early warning sign.'}
+};
+const NAMES = {ok: 'Healthy', warn: 'Caution', bad: 'Warning'};
+const SYM = {ok: '✓ ', warn: '! ', bad: '✕ '};
+const level = (cfg, v) => { for (const [l, upTo] of cfg.cuts) if (v <= upTo) return l; return cfg.cuts[cfg.cuts.length - 1][0]; };
+const pct = (cfg, v) => Math.max(0, Math.min(100, (v - cfg.min) / (cfg.max - cfg.min) * 100));
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+let IND = [], HIST = [];
+
+function card(id) {
+  const cfg = CFG[id], ab = ABOUT[id], r = IND.find((x) => x.id === id);
+  const c = el('div', 'ck-row'); c.id = 'row-' + id;
+  const hd = el('div', 'ck-hd'); const left = el('div');
+  left.append(el('p', 'ck-name', ab.name), el('p', 'ck-q', ab.q));
+  const pill = el('span', 'ck-pill', '—'); hd.append(left, pill); c.appendChild(hd);
+  const big = el('div', 'ck-big'); const asof = el('p', 'ck-asof');
+  const meter = el('div', 'ck-meter'); const ends = el('div', 'ck-ends');
+  ends.append(el('span', null, ab.ends[0]), el('span', null, ab.ends[1]));
+  const th = el('p', 'ck-trend-h', 'Last 2 years'); const trend = el('div', 'ck-trend');
+  c.append(big, asof, meter, ends, th, trend);
+  if (!r || r.value == null) { big.textContent = 'No data yet'; return c; }
+  const lvl = level(cfg, Number(r.value));
+  pill.textContent = SYM[lvl] + cfg.words[lvl];
+  pill.style.background = 'var(--ck-' + lvl + ')'; pill.style.color = 'var(--ck-' + lvl + '-ink)';
+  big.appendChild(el('span', 'ck-bigv', cfg.fmt(Number(r.value))));
+  if (r.prior != null) big.appendChild(el('span', 'ck-delta', 'vs ' + cfg.fmt(Number(r.prior)) + ' a year ago'));
+  asof.textContent = 'Latest: ' + (r.as_of || '') + (r.prior_as_of ? ' · Year-ago marker: ' + r.prior_as_of : '');
+  buildMeter(meter, id, cfg, ab, r);
+  c._trend = trend;
+  return c;
+}
+
+function buildMeter(m, id, cfg, ab, r) {
+  const trk = el('div', 'ck-trk'); let lo = cfg.min;
+  cfg.cuts.forEach(([l, upTo], i) => {
+    const s = el('span'); s.style.flex = String(upTo - lo); s.style.background = 'var(--ck-' + l + ')';
+    s.style.borderRadius = i === 0 ? '4px 0 0 4px' : i === cfg.cuts.length - 1 ? '0 4px 4px 0' : '0';
+    trk.appendChild(s); lo = upTo;
+  });
+  m.appendChild(trk);
+  if (cfg.ref != null) {
+    const p = pct(cfg, cfg.ref); const a = el('span', 'ck-ref'); a.style.left = p + '%';
+    const b = el('span', 'ck-lowl', cfg.refLabel); b.style.left = p + '%'; m.append(a, b);
+  }
+  if (r.prior != null) {
+    const p = pct(cfg, Number(r.prior)); const a = el('span', 'ck-prior'); a.style.left = p + '%';
+    const b = el('span', 'ck-lowl', cfg.fmt(Number(r.prior))); b.style.left = p + '%'; m.append(a, b);
+  }
+  const now = el('span', 'ck-now'); now.style.left = pct(cfg, Number(r.value)) + '%'; m.appendChild(now);
+  const tip = el('div', 'ck-tip'); tip.hidden = true; tip.setAttribute('role', 'tooltip');
+  const lvl = level(cfg, Number(r.value));
+  tip.append(el('p', 'ck-tip-h', ab.full || ab.name),
+    el('p', null, 'Latest: ' + cfg.fmt(Number(r.value)) + ' (' + (r.as_of || '') + '), in the ' + NAMES[lvl].toLowerCase() + ' zone'));
+  if (r.prior != null) tip.appendChild(el('p', null, 'A year ago: ' + cfg.fmt(Number(r.prior)) + (r.prior_as_of ? ' (' + r.prior_as_of + ')' : '')));
+  tip.appendChild(el('p', 'ck-tip-m', ab.text));
+  if (r.why) { const w = el('p', 'ck-tip-why'); const b = el('b', null, 'Why: '); w.append(b, document.createTextNode(r.why)); tip.appendChild(w); }
+  const zones = []; let zlo = cfg.min;
+  cfg.cuts.forEach(([l, upTo], i) => {
+    const range = i === 0 ? 'below ' + cfg.fmt(upTo) : i === cfg.cuts.length - 1 ? 'above ' + cfg.fmt(zlo) : cfg.fmt(zlo) + ' to ' + cfg.fmt(upTo);
+    const row = el('div', 'ck-tip-z'); const dot = el('span', 'ck-dot'); dot.style.background = 'var(--ck-' + l + ')';
+    row.append(dot, el('span', null, NAMES[l] + ': ' + range)); tip.appendChild(row); zones.push(row); zlo = upTo;
+  });
+  if (cfg.ref != null) tip.appendChild(el('p', 'ck-tip-m', 'Dashed line: ' + cfg.refLabel + ', the 2005 housing-bubble peak.'));
+  if (r.source) tip.appendChild(el('p', 'ck-tip-m', 'Source: ' + r.source));
+  m.appendChild(tip);
+  const show = (ev) => {
+    const box = m.getBoundingClientRect(); const w = box.width || 1; const x = ev.clientX - box.left;
+    const v = cfg.min + Math.max(0, Math.min(1, x / w)) * (cfg.max - cfg.min); const zl = level(cfg, v);
+    cfg.cuts.forEach(([l], i) => zones[i].classList.toggle('on', l === zl));
+    tip.hidden = false; const tw = tip.offsetWidth; tip.style.left = Math.max(0, Math.min(w - tw, x - tw / 2)) + 'px';
+  };
+  m.addEventListener('pointermove', show); m.addEventListener('pointerdown', show);
+  m.addEventListener('pointerleave', () => { tip.hidden = true; });
+}
+
+function drawTrend(box, id) {
+  const cfg = CFG[id]; box.replaceChildren();
+  const now = new Date(); let cut = new Date(now); cut.setUTCFullYear(now.getUTCFullYear() - 2); cut = d3.utcMonth.floor(cut);
+  const pts = HIST.filter((r) => r.id === id && r.value != null && r.date)
+    .map((r) => ({d: new Date(String(r.date) + 'T00:00:00Z'), v: Number(r.value)}))
+    .filter((p) => !isNaN(p.d) && !isNaN(p.v) && p.d >= cut).sort((a, b) => a.d - b.d);
+  if (!pts.length) { box.textContent = 'No history yet.'; return; }
+  const W = Math.max(220, box.clientWidth), H = 100, m = {t: 8, r: 36, b: 22, l: 56};
+  const x = d3.scaleUtc().domain([cut, now]).range([m.l, W - m.r]);
+  let [lo, hi] = d3.extent(pts, (p) => p.v);
+  const pad = (hi - lo) * 0.15 || Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad;
+  const y = d3.scaleLinear().domain([lo, hi]).range([H - m.b, m.t]);
+  const fmtDate = (id === 'claims' || id === 'mortgage_rate' || id === 'continuing_claims') ? d3.utcFormat('%b %-d, %Y')
+    : id === 'delinquency' ? ((d) => 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + ' ' + d.getUTCFullYear()) : d3.utcFormat('%b %Y');
+  const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
+    .attr('aria-label', (ABOUT[id].full || ABOUT[id].name) + ' over the last two years, from ' + cfg.fmt(pts[0].v) + ' to ' + cfg.fmt(pts[pts.length - 1].v));
+  let prev = -Infinity;
+  cfg.cuts.forEach(([l, upTo], i) => {
+    const a = Math.max(prev, lo), b = Math.min(i === cfg.cuts.length - 1 ? Infinity : upTo, hi);
+    if (b > a) svg.append('rect').attr('x', m.l).attr('width', W - m.l - m.r).attr('y', y(b)).attr('height', y(a) - y(b)).style('fill', 'var(--ck-' + l + ')').style('opacity', 0.16);
+    prev = upTo;
+  });
+  const tv = [cut];
+  for (let d = d3.utcMonth.ceil(cut); d <= now; d = d3.utcMonth.offset(d, 1)) {
+    const mo = d.getUTCMonth();
+    if ((W < 420 ? mo === 11 : (mo === 5 || mo === 11)) && (d - cut) > 90 * 864e5) tv.push(new Date(d));
+  }
+  svg.append('g').attr('transform', 'translate(0,' + (H - m.b) + ')').call(d3.axisBottom(x).tickValues(tv).tickFormat(d3.utcFormat('%b %Y')).tickSizeOuter(0));
+  svg.append('g').attr('transform', 'translate(' + m.l + ',0)').call(d3.axisLeft(y).ticks(3).tickFormat((v) => cfg.fmt(v)).tickSizeOuter(0));
+  const gaps = pts.slice(1).map((p, i) => p.d - pts[i].d); const med = gaps.length ? d3.median(gaps) : 0;
+  const seq = []; pts.forEach((p, i) => { if (i && med && (p.d - pts[i - 1].d) > med * 2.5) seq.push(null); seq.push(p); });
+  svg.append('path').datum(seq).attr('fill', 'none').style('stroke', 'var(--series)').attr('stroke-width', 2).attr('stroke-linejoin', 'round').attr('stroke-linecap', 'round')
+    .attr('d', d3.line().defined((p) => p !== null).x((p) => x(p.d)).y((p) => y(p.v)));
+  if (pts.length <= 30) svg.selectAll('circle.pt').data(pts).join('circle').attr('class', 'pt').attr('r', 3).attr('cx', (p) => x(p.d)).attr('cy', (p) => y(p.v)).style('fill', 'var(--series)');
+  const focus = svg.append('circle').attr('r', 5).style('fill', 'var(--series)').style('stroke', 'var(--panel)').attr('stroke-width', 2).style('display', 'none');
+  const tt = el('div', 'ck-ttip'); tt.hidden = true; box.appendChild(tt);
+  const bis = d3.bisector((p) => p.d).center;
+  const move = (ev) => {
+    const r = box.getBoundingClientRect(); const p = pts[bis(pts, x.invert(ev.clientX - r.left))]; if (!p) return;
+    focus.style('display', null).attr('cx', x(p.d)).attr('cy', y(p.v));
+    tt.replaceChildren(el('b', null, cfg.fmt(p.v)), document.createTextNode(' · ' + fmtDate(p.d) + ' · ' + NAMES[level(cfg, p.v)]));
+    tt.hidden = false; const tw = tt.offsetWidth;
+    tt.style.left = Math.max(0, Math.min(W - tw, x(p.d) - tw / 2)) + 'px'; tt.style.top = Math.max(0, y(p.v) - 34) + 'px';
+  };
+  box.onpointermove = move; box.onpointerdown = move;
+  box.onpointerleave = () => { tt.hidden = true; focus.style('display', 'none'); };
+}
+
+function renderAll() {
+  const counts = {ok: 0, warn: 0, bad: 0};
+  for (const r of IND) if (CFG[r.id] && r.value != null) counts[level(CFG[r.id], Number(r.value))]++;
+  for (const k of ['ok', 'warn', 'bad']) document.getElementById('count-' + k).textContent = counts[k];
+  const trends = [];
+  for (const g of document.querySelectorAll('.ck-grid')) {
+    g.replaceChildren();
+    for (const id of g.dataset.ids.split(',')) { const c = card(id); g.appendChild(c); if (c._trend) trends.push([c._trend, id]); }
+  }
+  for (const [box, id] of trends) drawTrend(box, id);
+}
+
+async function load() {
+  const bust = '?v=' + Date.now();
+  const get = (f) => fetch('data/' + f + bust).then((r) => { if (!r.ok) throw new Error(f); return r.json(); });
+  try {
+    const [ind, hist, sum, meta] = await Promise.all([get('indicators.json'), get('history.json'), get('summary.json'), get('meta.json').catch(() => null)]);
+    IND = ind; HIST = hist;
+    const lead = sum.find((r) => r.part === 'headline');
+    document.getElementById('syn-lead').textContent = lead ? lead.text : '';
+    const pts = document.getElementById('syn-points'); pts.replaceChildren();
+    for (const r of sum.filter((r) => r.part === 'point')) { const d = el('div', 'ck-syn-pt'); d.append(el('h3', null, r.title), el('p', null, r.text)); pts.appendChild(d); }
+    if (meta && meta.updated) document.getElementById('updated').textContent = 'Rewritten each week from the latest numbers and news. Last updated ' + new Date(meta.updated).toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'}) + '.';
+    renderAll();
+    let w = window.innerWidth;
+    window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; renderAll(); } });
+  } catch (e) {
+    document.getElementById('syn-lead').textContent = 'The data could not be loaded. Please refresh the page.';
+  }
+}
+
+for (const b of document.querySelectorAll('.ck-nav [data-go]')) {
+  b.addEventListener('click', () => {
+    const t = document.getElementById(b.dataset.go);
+    if (t) t.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start'});
+  });
+}
+load();
+</script>
+</body>
+</html>
