@@ -97,5 +97,50 @@
   "prior_as_of": "Nov 2025",
   "source": "U.S. Bureau of Labor Statistics, average weekly hours, all private employees (FRED AWHAETP)",
   "why": "The average private-sector workweek has held at 34.4 hours since August, the highest in two years. Employers usually cut hours before they cut jobs, so steady hours suggest they still have enough work."
+ },
+ {
+  "id": "card_delinquency",
+  "value": 2.83,
+  "prior": 2.98,
+  "as_of": "Q3 2026",
+  "prior_as_of": "Q3 2025",
+  "source": "Federal Reserve, delinquency rate on credit card loans, all commercial banks, 30+ days, seasonally adjusted (FRED DRCCLACBS)",
+  "why": "Late card payments at banks have edged down for two years, after lenders became pickier about who they approved. But the gap between lower- and higher-income households has widened, and banks are again approving more borrowers with lower credit scores."
+ },
+ {
+  "id": "card_chargeoffs",
+  "value": 3.64,
+  "prior": 4.17,
+  "as_of": "Q3 2026",
+  "prior_as_of": "Q3 2025",
+  "source": "Federal Reserve, charge-off rate on credit card loans, all commercial banks, annualized, seasonally adjusted (FRED CORCCACBS)",
+  "why": "Banks are writing off less unpaid card debt than a year ago, which means fewer borrowers are defaulting outright. The rate is still somewhat above where it was before the pandemic."
+ },
+ {
+  "id": "min_payment",
+  "value": 10.15,
+  "prior": 10.72,
+  "as_of": "Q2 2026",
+  "prior_as_of": "Q2 2025",
+  "source": "Federal Reserve Bank of Philadelphia, large bank credit card data, share of active accounts making only the minimum payment (FRED RCCCBSHRMIN)",
+  "why": "About 1 in 10 active card accounts at big banks pay only the minimum, slightly fewer than a year ago. Philadelphia Fed researchers say borrowers are carrying less of their new spending over from month to month."
+ },
+ {
+  "id": "avg_card_debt",
+  "value": 6678,
+  "prior": 6523,
+  "as_of": "Q3 2026",
+  "prior_as_of": "Q3 2025",
+  "source": "TransUnion Credit Industry Insights Report, average bankcard debt per borrower with a balance",
+  "why": "The typical cardholder who carries a balance owes about $6,700, up about 2% from a year ago, which is slower than prices have risen. Total card debt reached a record $1.29 trillion, largely because more people have cards."
+ },
+ {
+  "id": "saving_rate",
+  "value": 4.1,
+  "prior": 4.9,
+  "as_of": "Oct 2026",
+  "prior_as_of": "Oct 2025",
+  "source": "U.S. Bureau of Economic Analysis, personal saving rate, % of after-tax income (FRED PSAVERT)",
+  "why": "Americans are saving about 4% of their after-tax income, down from about 5% a year ago, as higher prices eat into budgets. A thinner savings cushion makes it harder for families to handle a job loss or emergency."
  }
 ]

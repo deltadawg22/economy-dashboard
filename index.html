@@ -76,8 +76,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 <body>
 <div class="ck">
   <h1 class="ck-title">Economy check-up</h1>
-  <p class="ck-sub">Eleven signs that show how the U.S. economy, housing market and job market are doing. Each bar shows where the latest number sits between healthy and warning. Point at (or tap) any bar or chart for details.</p>
-  <nav class="ck-nav" aria-label="Jump to a section"><button type="button" data-go="synopsis">Summary</button><button type="button" data-go="economy">The economy</button><button type="button" data-go="mortgage-risk">Mortgage risk</button><button type="button" data-go="early-warning">Job market early warning</button></nav>
+  <p class="ck-sub">Sixteen signs that show how the U.S. economy, housing market, job market and household budgets are doing. Each bar shows where the latest number sits between healthy and warning. Point at (or tap) any bar or chart for details.</p>
+  <nav class="ck-nav" aria-label="Jump to a section"><button type="button" data-go="synopsis">Summary</button><button type="button" data-go="economy">The economy</button><button type="button" data-go="mortgage-risk">Mortgage risk</button><button type="button" data-go="early-warning">Job market early warning</button><button type="button" data-go="household">Credit cards and savings</button></nav>
 
   <section class="ck-syn" id="synopsis">
     <h2 class="ck-syn-h">What's going on in the economy</h2>
@@ -114,7 +114,11 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
   <p class="ck-secd">Companies usually stop hiring, cut temp workers and trim hours before they lay people off. These four signs can show trouble months before layoffs do.</p>
   <div class="ck-grid" data-ids="continuing_claims,job_openings,temp_help,workweek"></div>
 
-  <p class="ck-note">Color zones are rough rules of thumb, not official cutoffs. Sources: U.S. Labor Department and Bureau of Labor Statistics, Census Bureau, Freddie Mac, U.S. Treasury and S&amp;P Case-Shiller (via <a href="https://fred.stlouisfed.org/">FRED</a>), and the Mortgage Bankers Association. Updated weekly; monthly and quarterly figures change only when new data is released. Not financial advice.</p>
+  <h2 class="ck-sec" id="household">Household finances: credit cards and savings</h2>
+  <p class="ck-secd">How families are handling their bills. Late payments, debts written off and people who can only pay the minimum show strain; savings show how much cushion households have left.</p>
+  <div class="ck-grid" data-ids="card_delinquency,card_chargeoffs,min_payment,avg_card_debt,saving_rate"></div>
+
+  <p class="ck-note">Color zones are rough rules of thumb, not official cutoffs. Sources: U.S. Labor Department and Bureau of Labor Statistics, Census Bureau, Bureau of Economic Analysis, Freddie Mac, U.S. Treasury, the Federal Reserve and Philadelphia Fed, and S&amp;P Case-Shiller (via <a href="https://fred.stlouisfed.org/">FRED</a>), the Mortgage Bankers Association and TransUnion. Updated weekly; monthly and quarterly figures change only when new data is released. Not financial advice.</p>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
@@ -130,7 +134,12 @@ const CFG = {
   continuing_claims: {min: 1400000, max: 3000000, cuts: [['ok', 2000000], ['warn', 2400000], ['bad', 3000000]], words: {ok: 'Finding work', warn: 'Slower to rehire', bad: 'Stuck jobless'}, fmt: (v) => (v / 1e6).toFixed(2) + 'M'},
   job_openings:  {min: 4000000, max: 10000000, cuts: [['bad', 5500000], ['warn', 6800000], ['ok', 10000000]], words: {ok: 'Plenty of openings', warn: 'Fewer openings', bad: 'Openings drying up'}, fmt: (v) => (v / 1e6).toFixed(1) + 'M'},
   temp_help:     {min: -10, max: 10, cuts: [['bad', -4], ['warn', 0], ['ok', 10]], words: {ok: 'Growing', warn: 'Shrinking', bad: 'Falling fast'}, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
-  workweek:      {min: 33.6, max: 34.8, cuts: [['bad', 34.0], ['warn', 34.2], ['ok', 34.8]], words: {ok: 'Steady hours', warn: 'Hours slipping', bad: 'Hours cut'}, fmt: (v) => v.toFixed(1) + ' hrs'}
+  workweek:      {min: 33.6, max: 34.8, cuts: [['bad', 34.0], ['warn', 34.2], ['ok', 34.8]], words: {ok: 'Steady hours', warn: 'Hours slipping', bad: 'Hours cut'}, fmt: (v) => v.toFixed(1) + ' hrs'},
+  card_delinquency: {min: 1.5, max: 7, cuts: [['ok', 3], ['warn', 4], ['bad', 7]], words: {ok: 'Low', warn: 'Rising', bad: 'High'}, fmt: (v) => v.toFixed(2) + '%'},
+  card_chargeoffs: {min: 1, max: 11, cuts: [['ok', 4], ['warn', 6], ['bad', 11]], words: {ok: 'Low', warn: 'Elevated', bad: 'High'}, fmt: (v) => v.toFixed(2) + '%'},
+  min_payment:   {min: 6, max: 16, cuts: [['ok', 10], ['warn', 12], ['bad', 16]], words: {ok: 'Few stretched', warn: 'Some stretched', bad: 'Many stretched'}, fmt: (v) => v.toFixed(2) + '%'},
+  avg_card_debt: {min: 5000, max: 9000, cuts: [['ok', 7000], ['warn', 8000], ['bad', 9000]], words: {ok: 'Manageable', warn: 'Getting heavy', bad: 'Heavy'}, fmt: (v) => '$' + Math.round(v).toLocaleString('en-US')},
+  saving_rate:   {min: 0, max: 10, cuts: [['bad', 3], ['warn', 5], ['ok', 10]], words: {ok: 'Healthy cushion', warn: 'Thin cushion', bad: 'Little cushion'}, fmt: (v) => v.toFixed(1) + '%'}
 };
 const ABOUT = {
   claims: {name: 'Jobs', full: 'Jobs (new jobless claims)', q: 'Are many people being laid off? (new jobless claims per week)', ends: ['Few layoffs', 'Many layoffs'], text: 'New unemployment claims filed each week. Low numbers mean few layoffs. A steady climb toward 300K has often come before recessions.'},
@@ -143,7 +152,12 @@ const ABOUT = {
   continuing_claims: {name: 'People still on unemployment', q: 'Are laid-off workers finding new jobs? (continuing jobless claims)', ends: ['Finding work fast', 'Stuck without work'], text: 'How many people keep collecting unemployment after their first week. If this climbs steadily, laid-off workers are having trouble finding new jobs, which often happens before layoffs spread.'},
   job_openings: {name: 'Job openings', q: 'Are employers still trying to hire? (open positions)', ends: ['Few openings', 'Many openings'], text: 'How many jobs employers are trying to fill. Companies usually stop posting jobs before they start laying people off, so a steady drop is an early warning.'},
   temp_help: {name: 'Temp-agency jobs', q: 'Are companies keeping their temporary workers? (change over one year)', ends: ['Cutting temps', 'Adding temps'], text: 'Change over one year in the number of people working through temp agencies. Businesses cut temps first when they expect slower times, so this often falls months before layoffs.'},
-  workweek: {name: 'Average workweek', q: 'Are employers cutting hours? (hours per week, private jobs)', ends: ['Fewer hours', 'More hours'], text: 'Average hours worked per week by private-sector employees. Employers trim hours before they cut jobs, so a falling workweek is an early warning sign.'}
+  workweek: {name: 'Average workweek', q: 'Are employers cutting hours? (hours per week, private jobs)', ends: ['Fewer hours', 'More hours'], text: 'Average hours worked per week by private-sector employees. Employers trim hours before they cut jobs, so a falling workweek is an early warning sign.'},
+  card_delinquency: {name: 'Late card payments', q: 'Are people falling behind on credit cards? (share of balances 30+ days late)', ends: ['Few late', 'Many late'], text: 'Share of credit card balances at banks that are 30 or more days past due. Rising late payments are one of the first signs that household budgets are under strain.'},
+  card_chargeoffs: {name: 'Card debt written off', q: 'Are people defaulting on credit cards? (yearly share written off)', ends: ['Few defaults', 'Many defaults'], text: 'Share of credit card balances that banks gave up on collecting over the past year (yearly rate). This is the most serious stage: the borrower has stopped paying.'},
+  min_payment: {name: 'Paying only the minimum', q: 'How many cardholders are stretched to the limit? (share of accounts)', ends: ['Few stretched', 'Many stretched'], text: 'Share of active credit card accounts at large banks that paid only the minimum due. People who can only make the minimum are often near their limit and stretched thin. Reported about three months after the quarter ends.'},
+  avg_card_debt: {name: 'Average card balance', q: 'How much does the typical cardholder owe? (per person with a balance)', ends: ['$5,000', '$9,000'], text: 'Average credit card debt per person who carries a balance. Steady growth slower than prices and incomes is normal; a fast jump can mean people are leaning on cards to cover bills.'},
+  saving_rate: {name: 'Savings cushion', q: 'How much are people saving? (share of after-tax income)', ends: ['Saving little', 'Saving a lot'], text: 'Share of after-tax income that Americans are saving. A low rate means families have less of a cushion for emergencies or a job loss, and may lean on credit cards instead.'}
 };
 const NAMES = {ok: 'Healthy', warn: 'Caution', bad: 'Warning'};
 const SYM = {ok: '✓ ', warn: '! ', bad: '✕ '};
@@ -232,7 +246,7 @@ function drawTrend(box, id) {
   const pad = (hi - lo) * 0.15 || Math.abs(hi) * 0.1 || 1; lo -= pad; hi += pad;
   const y = d3.scaleLinear().domain([lo, hi]).range([H - m.b, m.t]);
   const fmtDate = (id === 'claims' || id === 'mortgage_rate' || id === 'continuing_claims') ? d3.utcFormat('%b %-d, %Y')
-    : id === 'delinquency' ? ((d) => 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + ' ' + d.getUTCFullYear()) : d3.utcFormat('%b %Y');
+    : ['delinquency', 'card_delinquency', 'card_chargeoffs', 'min_payment', 'avg_card_debt'].includes(id) ? ((d) => 'Q' + (Math.floor(d.getUTCMonth() / 3) + 1) + ' ' + d.getUTCFullYear()) : d3.utcFormat('%b %Y');
   const svg = d3.select(box).append('svg').attr('width', W).attr('height', H).attr('role', 'img')
     .attr('aria-label', (ABOUT[id].full || ABOUT[id].name) + ' over the last two years, from ' + cfg.fmt(pts[0].v) + ' to ' + cfg.fmt(pts[pts.length - 1].v));
   let prev = -Infinity;
