@@ -114,6 +114,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 .usm-outline{fill:none;stroke:var(--usm-fg);stroke-width:1.8;pointer-events:none}
 .usm-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--usm-muted);background:color-mix(in srgb,var(--usm-panel) 70%,transparent);border-radius:10px}
 .usm-cpanel{margin-bottom:12px}
+.usm-hl{fill:none;stroke:var(--usm-fg);stroke-width:2.5;pointer-events:none;vector-effect:non-scaling-stroke}
 </style>
 </head>
 <body>
@@ -322,6 +323,9 @@ window.buildUSMap = function (root, stateRows, mapRows, opts) {
     const outline = paths[zoomCode].cloneNode(); outline.setAttribute('class', 'usm-outline'); outline.removeAttribute('style'); delete outline.dataset.code;
     gTop.appendChild(outline);
   }
+  const mkHL = () => { const h = document.createElementNS(NS, 'path'); h.setAttribute('class', 'usm-hl'); h.style.display = 'none'; gTop.appendChild(h); return h; };
+  const hlState = mkHL(), hlCSel = mkHL(), hlCHov = mkHL();
+  const showHL = (h, el) => { if (el) { h.setAttribute('d', el.getAttribute('d')); h.style.display = ''; } else h.style.display = 'none'; };
   wrap.appendChild(svg);
   const tt = mk('div', 'usm-tt'); tt.hidden = true; wrap.appendChild(tt);
   if (zoomCode && !zoomed) {
@@ -371,20 +375,14 @@ window.buildUSMap = function (root, stateRows, mapRows, opts) {
 
   // ---------- helpers ----------
   function cname(n) { return /county|parish|borough|city|census area|municipality/i.test(n) || !zs ? n : n + (zs.code === 'LA' ? ' Parish' : zs.code === 'AK' ? '' : ' County'); }
+  // Highlights are drawn as separate outlines on top; moving the shapes themselves would swallow mouse clicks.
   function paint() {
-    for (const code in paths) {
-      const on = !zoomCode && code === state.hover;
-      paths[code].classList.toggle('on', on);
-      paths[code].classList.toggle('hov', !!zoomCode && code === state.hover && code !== zoomCode);
-      if (on) gStates.appendChild(paths[code]);
-    }
+    for (const code in paths) paths[code].classList.toggle('hov', !!zoomCode && code === state.hover && code !== zoomCode);
+    showHL(hlState, !zoomCode && state.hover ? paths[state.hover] : null);
   }
   function paintC() {
-    for (const f in cpaths) {
-      const on = f === state.county || f === state.chover;
-      cpaths[f].classList.toggle('on', on);
-      if (on) gCounties.appendChild(cpaths[f]);
-    }
+    showHL(hlCSel, state.county ? cpaths[state.county] : null);
+    showHL(hlCHov, state.chover && state.chover !== state.county ? cpaths[state.chover] : null);
   }
   function tip(ev, title, text) {
     if (!title) { tt.hidden = true; return; }
