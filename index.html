@@ -104,6 +104,16 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 .usm-verdict{margin:10px 0 0;padding-top:10px;border-top:1px solid var(--usm-line);font-weight:600}
 .usm-src{font-size:11px;color:var(--usm-muted);margin:8px 0 0}
 @media (max-width:560px){.usm-row{grid-template-columns:1fr auto}.usm-rx{grid-column:1/-1}}
+.usm-sels{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.usm-back{font:inherit;font-size:13px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid var(--usm-fg);background:var(--usm-fg);color:var(--usm-bg);cursor:pointer}
+.usm-st,.usm-co,.usm-outline{vector-effect:non-scaling-stroke}
+.usm-st.dim{stroke:var(--usm-line);opacity:.9}
+.usm-st.hov{fill:var(--usm-line)!important}
+.usm-co{stroke:var(--usm-bg);stroke-width:.6;cursor:pointer}
+.usm-co.on{stroke:var(--usm-fg);stroke-width:2.5}
+.usm-outline{fill:none;stroke:var(--usm-fg);stroke-width:1.8;pointer-events:none}
+.usm-loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--usm-muted);background:color-mix(in srgb,var(--usm-panel) 70%,transparent);border-radius:10px}
+.usm-cpanel{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -152,7 +162,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
   <div class="ck-grid" data-ids="card_delinquency,card_chargeoffs,min_payment,avg_card_debt,saving_rate"></div>
 
   <h2 class="ck-sec" id="states">State by state</h2>
-  <p class="ck-secd">How each state's economy compares with the nation: unemployment, job growth, layoff claims, home prices and home building. Blue states are doing better than the U.S. on the measure you pick; red states are doing worse.</p>
+  <p class="ck-secd">How each state's economy compares with the nation: unemployment, job growth, layoff claims, home prices and home building. Blue states are doing better than the U.S. on the measure you pick; red states are doing worse. Click any state to zoom in and see each of its counties.</p>
   <div id="usmap"><p class="ck-secd">Loading map…</p></div>
 
   <p class="ck-note">Color zones are rough rules of thumb, not official cutoffs. Sources: U.S. Labor Department and Bureau of Labor Statistics, Census Bureau, Bureau of Economic Analysis, Freddie Mac, U.S. Treasury, the Federal Reserve and Philadelphia Fed, and S&amp;P Case-Shiller (via <a href="https://fred.stlouisfed.org/">FRED</a>), the Mortgage Bankers Association, TransUnion and FHFA. State outlines: U.S. Census Bureau. Updated weekly; monthly and quarterly figures change only when new data is released. Not financial advice.</p>
@@ -167,95 +177,221 @@ window.USMAP_METRICS = [
   {key: 'hpi_yoy', label: 'Home prices', long: 'Home price change over the past year', better: 'high', center: 'us', fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
   {key: 'permits_chg', label: 'Home building', long: 'Building permits, last 12 months vs the 12 before', better: 'high', center: 0, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'}
 ];
+window.USMAP_CMETRICS = [
+  {key: 'ur', from: ['ur', 'claims_chg'], label: 'Unemployment', long: 'Unemployment rate', better: 'low', center: 'mid', fmt: (v) => v.toFixed(1) + '%'},
+  {key: 'emp_yoy', from: ['jobs_yoy'], label: 'People working', long: 'Change in people working over the past year', better: 'high', center: 'mid', fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  {key: 'home_yoy', from: ['hpi_yoy'], label: 'Home values', long: 'Typical home value change over the past year', better: 'high', center: 'mid', fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
+  {key: 'permits_chg', from: ['permits_chg'], label: 'Home building', long: 'New homes permitted this year vs the same months last year', better: 'high', center: 0, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(0) + '%'}
+];
 
 window.buildUSMap = function (root, stateRows, mapRows, opts) {
   opts = opts || {};
-  const M = window.USMAP_METRICS;
+  const M = window.USMAP_METRICS, CM = window.USMAP_CMETRICS;
   const NS = 'http://www.w3.org/2000/svg';
+  const FULL = [0, 0, 975, 610];
   const mk = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
-  const mark = (e, field, code) => { if (opts.marks) { e.dataset.source = opts.marks; e.dataset.field = field; e.dataset.where = 'code=' + code; } return e; };
+  const mark = (e, src, field, where) => { if (src) { e.dataset.source = src; e.dataset.field = field; e.dataset.where = where; } return e; };
   const byFips = {}, byCode = {};
   for (const r of stateRows) { if (r.fips) byFips[r.fips] = r; byCode[r.code] = r; }
   const us = byCode.US || {};
-  const state = root._usmapState || (root._usmapState = {metric: 'ur', sel: null, hover: null});
+  const state = root._usmapState || (root._usmapState = {metric: 'ur', cmetric: 'ur', sel: null, hover: null, county: null, chover: null, shown: null});
+  const cache = root._usmapCounties || (root._usmapCounties = {});
+  const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STRONG = '#2f6fd0', WEAK = '#d64545', MID = '#d9d9d4', NA = '#9a9a9a';
   root.replaceChildren();
   root.classList.add('usm');
+  const rebuild = () => window.buildUSMap(root, stateRows, mapRows, opts);
+  const zoomCode = state.sel;
+  const cdata = zoomCode && cache[zoomCode] && cache[zoomCode] !== 'loading' && cache[zoomCode] !== 'error' ? cache[zoomCode] : null;
+  const zoomed = !!(zoomCode && cdata);
 
+  // ---------- top bar ----------
   const bar = mk('div', 'usm-bar');
   const btns = mk('div', 'usm-btns'); btns.setAttribute('role', 'group'); btns.setAttribute('aria-label', 'Color the map by');
-  const lab = mk('span', 'usm-lab', 'Color by:'); btns.appendChild(lab);
-  for (const m of M) {
-    const b = mk('button', 'usm-btn' + (m.key === state.metric ? ' on' : ''), m.label);
-    b.type = 'button'; b.setAttribute('aria-pressed', m.key === state.metric ? 'true' : 'false');
-    b.addEventListener('click', () => { state.metric = m.key; window.buildUSMap(root, stateRows, mapRows, opts); });
+  btns.appendChild(mk('span', 'usm-lab', 'Color by:'));
+  const list = zoomed ? CM : M;
+  if (zoomed && !CM.some((m) => m.key === state.cmetric)) state.cmetric = 'ur';
+  const cur = zoomed ? state.cmetric : state.metric;
+  for (const m of list) {
+    const b = mk('button', 'usm-btn' + (m.key === cur ? ' on' : ''), m.label);
+    b.type = 'button'; b.setAttribute('aria-pressed', m.key === cur ? 'true' : 'false');
+    b.addEventListener('click', () => {
+      if (zoomed) state.cmetric = m.key;
+      else { state.metric = m.key; state.cmetric = (CM.find((c) => c.from.includes(m.key)) || CM[0]).key; }
+      rebuild();
+    });
     btns.appendChild(b);
+  }
+  const sels = mk('div', 'usm-sels');
+  if (zoomCode) {
+    const back = mk('button', 'usm-back', '← Back to U.S.'); back.type = 'button';
+    back.addEventListener('click', () => { state.sel = null; state.county = null; rebuild(); });
+    sels.appendChild(back);
   }
   const sel = mk('select', 'usm-sel'); sel.setAttribute('aria-label', 'Choose a state');
   sel.appendChild(new Option('United States (whole country)', ''));
   for (const r of stateRows.filter((r) => r.code !== 'US').sort((a, b) => a.name.localeCompare(b.name))) sel.appendChild(new Option(r.name, r.code));
-  sel.value = state.sel || '';
-  sel.addEventListener('change', () => { state.sel = sel.value || null; paint(); showPanel(state.sel); });
-  bar.append(btns, sel);
+  sel.value = zoomCode || '';
+  sel.addEventListener('change', () => { state.sel = sel.value || null; state.county = null; rebuild(); });
+  sels.appendChild(sel);
+  let csel = null;
+  if (zoomed) {
+    csel = mk('select', 'usm-sel'); csel.setAttribute('aria-label', 'Choose a county');
+    csel.appendChild(new Option('All counties', ''));
+    for (const c of cdata.data.slice().sort((a, b) => a.name.localeCompare(b.name))) csel.appendChild(new Option(c.name, c.fips));
+    csel.value = state.county || '';
+    csel.addEventListener('change', () => { state.county = csel.value || null; paintC(); showCounty(state.county); });
+    sels.appendChild(csel);
+  }
+  bar.append(btns, sels);
   root.appendChild(bar);
 
+  // ---------- color scales ----------
+  function scale(metric, values, centerVal) {
+    const vals = values.filter((v) => v != null);
+    const center = centerVal != null ? centerVal : d3.median(vals);
+    const devs = vals.map((v) => Math.abs(v - center)).sort((a, b) => a - b);
+    const span = Math.max(devs[Math.floor(devs.length * 0.9)] || 1, 0.1);
+    const color = (v) => {
+      if (v == null) return NA;
+      let t = Math.max(-1, Math.min(1, (v - center) / span));
+      if (metric.better === 'low') t = -t;
+      return t >= 0 ? d3.interpolateRgb(MID, STRONG)(t) : d3.interpolateRgb(MID, WEAK)(-t);
+    };
+    return {center, color};
+  }
   const metric = M.find((m) => m.key === state.metric);
-  const vals = stateRows.filter((r) => r.code !== 'US' && r[metric.key] != null).map((r) => r[metric.key]);
-  const center = metric.center === 'us' ? (us[metric.key] != null ? us[metric.key] : d3.median(vals)) : metric.center;
-  const devs = vals.map((v) => Math.abs(v - center)).sort((a, b) => a - b);
-  const span = Math.max(devs[Math.floor(devs.length * 0.9)] || 1, 0.1);
-  const STRONG = '#2f6fd0', WEAK = '#d64545', MID = '#d9d9d4';
-  const color = (v) => {
-    if (v == null) return '#9a9a9a';
-    let t = Math.max(-1, Math.min(1, (v - center) / span));
-    if (metric.better === 'low') t = -t;
-    return t >= 0 ? d3.interpolateRgb(MID, STRONG)(t) : d3.interpolateRgb(MID, WEAK)(-t);
-  };
+  const sScale = scale(metric, stateRows.filter((r) => r.code !== 'US').map((r) => r[metric.key]),
+    metric.center === 'us' ? (us[metric.key] != null ? us[metric.key] : null) : metric.center);
+  const zs = zoomCode ? byCode[zoomCode] : null;
+  let cmetric = null, cScale = null, cByFips = {};
+  if (zoomed) {
+    cmetric = CM.find((m) => m.key === state.cmetric);
+    for (const c of cdata.data) cByFips[c.fips] = c;
+    cScale = scale(cmetric, cdata.data.map((c) => c[cmetric.key]), cmetric.center === 'mid' ? null : cmetric.center);
+  }
 
+  // ---------- legend ----------
   const legend = mk('div', 'usm-legend');
   const gb = mk('div', 'usm-grad');
   gb.style.background = 'linear-gradient(90deg,' + WEAK + ',' + MID + ',' + STRONG + ')';
-  const lw = mk('span', null, 'Weaker'); const ls = mk('span', null, 'Stronger');
-  const lc = mk('span', 'usm-mid', (metric.center === 'us' ? 'U.S. ' + metric.fmt(center) : 'No change'));
-  const ends = mk('div', 'usm-lends'); ends.append(lw, lc, ls);
-  legend.append(mk('p', 'usm-ltitle', metric.long), gb, ends);
+  const lm = zoomed ? cmetric : metric, ls = zoomed ? cScale : sScale;
+  const midText = zoomed
+    ? (cmetric.center === 'mid' ? 'Typical ' + zs.name + ' county ' + cmetric.fmt(ls.center) : 'No change')
+    : (metric.center === 'us' ? 'U.S. ' + metric.fmt(ls.center) : 'No change');
+  const ends = mk('div', 'usm-lends'); ends.append(mk('span', null, 'Weaker'), mk('span', 'usm-mid', midText), mk('span', null, 'Stronger'));
+  legend.append(mk('p', 'usm-ltitle', (zoomed ? zs.name + ' counties · ' : '') + lm.long), gb, ends);
   root.appendChild(legend);
 
+  // ---------- map ----------
   const wrap = mk('div', 'usm-wrap');
   const svg = document.createElementNS(NS, 'svg');
-  svg.setAttribute('viewBox', '0 0 975 610'); svg.setAttribute('role', 'img');
-  svg.setAttribute('aria-label', 'Map of U.S. states colored by ' + metric.long.toLowerCase() + '. Choose a state from the list for details.');
+  svg.setAttribute('viewBox', FULL.join(' ')); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', zoomed
+    ? 'Map of ' + zs.name + ' counties colored by ' + cmetric.long.toLowerCase() + '. Choose a county from the list for details.'
+    : 'Map of U.S. states colored by ' + metric.long.toLowerCase() + '. Click a state, or choose it from the list, to zoom in to its counties.');
   svg.classList.add('usm-svg');
+  const gStates = document.createElementNS(NS, 'g'), gCounties = document.createElementNS(NS, 'g'), gTop = document.createElementNS(NS, 'g');
+  svg.append(gStates, gCounties, gTop);
   const paths = {};
   for (const s of mapRows) {
     const r = byFips[s.fips];
     const p = document.createElementNS(NS, 'path');
-    p.setAttribute('d', s.d); p.setAttribute('class', 'usm-st');
-    p.style.fill = color(r ? r[metric.key] : null);
-    p.addEventListener('pointerenter', (ev) => { state.hover = r ? r.code : null; tip(ev, r); paint(); if (!state.sel) showPanel(state.hover); });
-    p.addEventListener('pointermove', (ev) => tip(ev, r));
-    p.addEventListener('pointerleave', () => { state.hover = null; tt.hidden = true; paint(); if (!state.sel) showPanel(null); });
-    p.addEventListener('click', () => { if (!r) return; state.sel = state.sel === r.code ? null : r.code; sel.value = state.sel || ''; paint(); showPanel(state.sel); });
-    svg.appendChild(p); if (r) paths[r.code] = p;
+    p.setAttribute('d', s.d); p.setAttribute('class', 'usm-st' + (zoomCode && (!r || r.code !== zoomCode) ? ' dim' : ''));
+    p.style.fill = zoomCode ? (r && r.code === zoomCode ? 'transparent' : 'var(--usm-bg)') : sScale.color(r ? r[metric.key] : null);
+    p.addEventListener('pointerenter', (ev) => { if (zoomCode && r && r.code === zoomCode) return; state.hover = r ? r.code : null; tip(ev, r ? r.name : null, zoomCode ? 'Click to zoom here' : metric.label + ': ' + (r && r[metric.key] != null ? metric.fmt(r[metric.key]) : 'n/a')); paint(); if (!zoomCode) showPanel(state.hover); });
+    p.addEventListener('pointermove', (ev) => { if (!(zoomCode && r && r.code === zoomCode)) moveTip(ev); });
+    p.addEventListener('pointerleave', () => { state.hover = null; tt.hidden = true; paint(); if (!zoomCode) showPanel(null); });
+    p.addEventListener('click', () => { if (!r || r.code === zoomCode) return; state.sel = r.code; state.county = null; state.hover = null; rebuild(); });
+    gStates.appendChild(p); if (r) { paths[r.code] = p; p.dataset.code = r.code; }
+  }
+  const cpaths = {};
+  if (zoomed) {
+    for (const s of cdata.shapes) {
+      const c = cByFips[s.fips];
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', s.d); p.setAttribute('class', 'usm-co');
+      p.style.fill = cScale.color(c ? c[cmetric.key] : null);
+      const name = (c ? c.name : s.name);
+      p.addEventListener('pointerenter', (ev) => { state.chover = s.fips; tip(ev, cname(name), cmetric.label + ': ' + (c && c[cmetric.key] != null ? cmetric.fmt(c[cmetric.key]) : 'n/a')); paintC(); if (!state.county) showCounty(s.fips); });
+      p.addEventListener('pointermove', moveTip);
+      p.addEventListener('pointerleave', () => { state.chover = null; tt.hidden = true; paintC(); if (!state.county) showCounty(null); });
+      p.addEventListener('click', () => { state.county = state.county === s.fips ? null : s.fips; if (csel) csel.value = state.county || ''; paintC(); showCounty(state.county); });
+      gCounties.appendChild(p); cpaths[s.fips] = p; p.dataset.fips = s.fips;
+    }
+    const outline = paths[zoomCode].cloneNode(); outline.setAttribute('class', 'usm-outline'); outline.removeAttribute('style'); delete outline.dataset.code;
+    gTop.appendChild(outline);
   }
   wrap.appendChild(svg);
   const tt = mk('div', 'usm-tt'); tt.hidden = true; wrap.appendChild(tt);
+  if (zoomCode && !zoomed) {
+    const ld = mk('div', 'usm-loading', cache[zoomCode] === 'error' ? 'Couldn’t load county data. Try again in a moment.' : 'Loading ' + zs.name + ' counties…');
+    wrap.appendChild(ld);
+  }
   root.appendChild(wrap);
-  const hint = mk('p', 'usm-hint', 'Point at a state for a quick look, or tap/click it (or pick it from the list) to keep its snapshot open. Click it again to go back to the whole country.');
-  root.appendChild(hint);
+  root.appendChild(mk('p', 'usm-hint', zoomed
+    ? 'Point at a county for a quick look, or tap/click it to keep its numbers open. Click a gray neighboring state to jump there, or use “Back to U.S.”'
+    : 'Point at a state for a quick look. Click it (or pick it from the list) to zoom in and see every county.'));
+  const cpanel = mk('div', 'usm-panel usm-cpanel'); if (zoomed) root.appendChild(cpanel);
   const panel = mk('div', 'usm-panel'); root.appendChild(panel);
 
+  // ---------- zoom ----------
+  function targetBox(code) {
+    const b = paths[code].getBBox();
+    const pad = Math.max(b.width, b.height) * 0.06;
+    let x = b.x - pad, y = b.y - pad, w = b.width + 2 * pad, h = b.height + 2 * pad;
+    const ar = FULL[2] / FULL[3];
+    if (w / h < ar) { const nw = h * ar; x -= (nw - w) / 2; w = nw; } else { const nh = w / ar; y -= (nh - h) / 2; h = nh; }
+    return [x, y, w, h];
+  }
+  function setBox(b) { svg.setAttribute('viewBox', b.map((v) => v.toFixed(2)).join(' ')); }
+  function animate(from, to) {
+    if (reduce) { setBox(to); return; }
+    const t0 = performance.now(), dur = 650;
+    const step = (now) => {
+      const k = Math.min(1, (now - t0) / dur), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+      setBox(from.map((v, i) => v + (to[i] - v) * e));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  if (zoomed) {
+    const to = targetBox(zoomCode);
+    if (state.shown === zoomCode) setBox(to);
+    else { const from = state.shown && paths[state.shown] ? targetBox(state.shown) : FULL; setBox(from); animate(from, to); state.shown = zoomCode; }
+  } else if (!zoomCode && state.shown) {
+    const from = paths[state.shown] ? targetBox(state.shown) : FULL; state.shown = null; setBox(from); animate(from, FULL);
+  }
+  if (zoomCode && !cdata && cache[zoomCode] !== 'loading' && cache[zoomCode] !== 'error' && opts.loadCounties) {
+    cache[zoomCode] = 'loading';
+    Promise.resolve().then(() => opts.loadCounties(zoomCode, zs.fips))
+      .then((d) => { cache[zoomCode] = d; }, () => { cache[zoomCode] = 'error'; })
+      .then(() => { if (state.sel === zoomCode) rebuild(); });
+  }
+
+  // ---------- helpers ----------
+  function cname(n) { return /county|parish|borough|city|census area|municipality/i.test(n) || !zs ? n : n + (zs.code === 'LA' ? ' Parish' : zs.code === 'AK' ? '' : ' County'); }
   function paint() {
     for (const code in paths) {
-      const on = code === state.sel || code === state.hover;
+      const on = !zoomCode && code === state.hover;
       paths[code].classList.toggle('on', on);
-      if (on) paths[code].parentNode.appendChild(paths[code]);
+      paths[code].classList.toggle('hov', !!zoomCode && code === state.hover && code !== zoomCode);
+      if (on) gStates.appendChild(paths[code]);
     }
   }
-  function tip(ev, r) {
-    if (!r) { tt.hidden = true; return; }
-    const v = r[metric.key];
-    tt.replaceChildren(mk('b', null, r.name), document.createTextNode(' · ' + metric.label + ': ' + (v == null ? 'n/a' : metric.fmt(v))));
-    tt.hidden = false;
+  function paintC() {
+    for (const f in cpaths) {
+      const on = f === state.county || f === state.chover;
+      cpaths[f].classList.toggle('on', on);
+      if (on) gCounties.appendChild(cpaths[f]);
+    }
+  }
+  function tip(ev, title, text) {
+    if (!title) { tt.hidden = true; return; }
+    tt.replaceChildren(mk('b', null, title), document.createTextNode(' · ' + text));
+    tt.hidden = false; moveTip(ev);
+  }
+  function moveTip(ev) {
     const box = wrap.getBoundingClientRect(); const tw = tt.offsetWidth;
     tt.style.left = Math.max(0, Math.min(box.width - tw, ev.clientX - box.left - tw / 2)) + 'px';
     tt.style.top = Math.max(0, ev.clientY - box.top - 44) + 'px';
@@ -274,13 +410,63 @@ window.buildUSMap = function (root, stateRows, mapRows, opts) {
     const e = mk('span', 'usm-rx', extra || '');
     row.append(l, v, e); return row;
   }
-  const num = (field, code, text) => mark(mk('b', null, text), field, code);
+  const num = (field, code, text) => mark(mk('b', null, text), opts.marks, field, 'code=' + code);
+  const cnum = (field, fips, text) => mark(mk('b', null, text), opts.countyMarks, field, 'fips=' + fips);
+  const money = (v) => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : '$' + Math.round(v / 1000) + 'K';
+
+  // ---------- county panel ----------
+  const mids = {};
+  if (zoomed) for (const m of CM) mids[m.key] = m.center === 'mid' ? d3.median(cdata.data.map((c) => c[m.key]).filter((v) => v != null)) : m.center;
+  function ccmp(m, c) {
+    const v = c[m.key], mid = mids[m.key]; if (v == null || mid == null) return null;
+    if (Math.abs(v - mid) < 0.05) return 0;
+    return (m.better === 'low' ? v < mid : v > mid) ? 1 : -1;
+  }
+  function showCounty(fips) {
+    if (!zoomed) return;
+    cpanel.replaceChildren();
+    const c = fips ? cByFips[fips] : null;
+    if (!c) {
+      const head = mk('div', 'usm-ph');
+      head.append(mk('h3', null, zs.name + ' counties'), mk('span', 'usm-psub', cdata.data.length + ' counties · point at or pick one for its numbers'));
+      cpanel.appendChild(head);
+      const best = (k, low) => cdata.data.filter((x) => x[k] != null).sort((a, b) => low ? a[k] - b[k] : b[k] - a[k]);
+      const u = best('ur', true);
+      if (u.length > 1) {
+        cpanel.appendChild(line('Lowest unemployment', mk('b', null, u[0].ur.toFixed(1) + '%'), cname(u[0].name), 1));
+        cpanel.appendChild(line('Highest unemployment', mk('b', null, u[u.length - 1].ur.toFixed(1) + '%'), cname(u[u.length - 1].name), -1));
+      }
+      const h = best('home_value');
+      if (h.length > 1) cpanel.appendChild(line('Priciest homes', mk('b', null, money(h[0].home_value)), cname(h[0].name) + ' · cheapest: ' + cname(h[h.length - 1].name) + ' ' + money(h[h.length - 1].home_value), 0));
+      if (zs.code === 'CT') cpanel.appendChild(mk('p', 'usm-src', 'Connecticut now reports jobs data by planning region instead of county, so county job numbers aren’t available there.'));
+      return;
+    }
+    const head = mk('div', 'usm-ph');
+    head.append(mk('h3', null, cname(c.name)), mk('span', 'usm-psub', zs.name + ' · compared with the state’s typical county'));
+    cpanel.appendChild(head);
+    const f = c.fips;
+    if (c.ur != null) cpanel.appendChild(line('Unemployment rate', cnum('ur', f, c.ur.toFixed(1) + '%'),
+      'typical county ' + mids.ur.toFixed(1) + '%' + (c.ur_prior != null ? ' · ' + c.ur_prior_date + ': ' + c.ur_prior.toFixed(1) + '%' : '') + ' · ' + c.ur_date, ccmp(CM[0], c)));
+    if (c.emp_yoy != null) cpanel.appendChild(line('People working, past year', cnum('emp_yoy', f, CM[1].fmt(c.emp_yoy)),
+      c.emp.toLocaleString('en-US') + ' working · vs ' + c.emp_prior_date + ' · typical county ' + CM[1].fmt(mids.emp_yoy), ccmp(CM[1], c)));
+    if (c.ur == null) cpanel.appendChild(mk('p', 'usm-src', zs.code === 'CT' ? 'Connecticut now reports jobs data by planning region instead of county, so job numbers aren’t available here.' : 'Job numbers aren’t published for this county.'));
+    if (c.home_value != null) cpanel.appendChild(line('Typical home value', cnum('home_value', f, money(c.home_value)),
+      CM[2].fmt(c.home_yoy) + ' over the past year · typical county ' + CM[2].fmt(mids.home_yoy) + ' · ' + c.home_date, ccmp(CM[2], c)));
+    if (c.permits_ytd != null) cpanel.appendChild(line('New homes permitted', cnum('permits_ytd', f, c.permits_ytd.toLocaleString('en-US')),
+      c.permits_period + (c.permits_chg != null ? ' · ' + CM[3].fmt(c.permits_chg) + ' vs same months last year' : '') + (c.permits_ytd < 50 ? ' · small numbers swing a lot' : ''), ccmp(CM[3], c)));
+    const scores = CM.map((m) => ccmp(m, c)).filter((x) => x != null);
+    const good = scores.filter((x) => x === 1).length, bad = scores.filter((x) => x === -1).length;
+    const verdict = good > bad ? 'Stronger than most of ' + zs.name + '.' : bad > good ? 'Weaker than most of ' + zs.name + '.' : 'About typical for ' + zs.name + '.';
+    if (scores.length) cpanel.appendChild(mk('p', 'usm-verdict', 'Stronger on ' + good + ' of ' + scores.length + ', weaker on ' + bad + '. ' + verdict));
+  }
+
+  // ---------- state panel ----------
   function showPanel(code) {
     panel.replaceChildren();
     const r = code ? byCode[code] : us;
     if (!r) return;
     const head = mk('div', 'usm-ph');
-    head.append(mk('h3', null, code ? r.name : 'United States'), mk('span', 'usm-psub', code ? 'Snapshot vs the whole country' : 'National figures · pick a state to compare'));
+    head.append(mk('h3', null, code ? r.name : 'United States'), mk('span', 'usm-psub', code ? (zoomCode ? 'Statewide snapshot vs the whole country' : 'Snapshot vs the whole country') : 'National figures · pick a state to compare'));
     panel.appendChild(head);
     const c = r.code;
     if (r.ur != null) panel.appendChild(line('Unemployment rate', num('ur', c, r.ur.toFixed(1) + '%'),
@@ -299,9 +485,11 @@ window.buildUSMap = function (root, stateRows, mapRows, opts) {
       const verdict = good >= 4 ? 'Doing better than the nation on most measures.' : bad >= 4 ? 'Doing worse than the nation on most measures.' : good > bad ? 'A bit stronger than the nation overall.' : bad > good ? 'A bit weaker than the nation overall.' : 'About in line with the nation.';
       panel.appendChild(mk('p', 'usm-verdict', 'Stronger on ' + good + ' of ' + scores.length + ', weaker on ' + bad + '. ' + verdict));
     }
-    panel.appendChild(mk('p', 'usm-src', 'Sources: BLS (unemployment, jobs), U.S. Labor Department (jobless claims, not seasonally adjusted), FHFA (home prices), Census Bureau (permits), via FRED. Blue dot = stronger than the U.S. (or than a year ago for claims and permits), red = weaker.'));
+    panel.appendChild(mk('p', 'usm-src', 'State sources: BLS (unemployment, jobs), U.S. Labor Department (jobless claims, not seasonally adjusted), FHFA (home prices), Census Bureau (permits), via FRED.' +
+      (zoomed ? ' County sources: BLS Local Area Unemployment Statistics (not seasonally adjusted), Zillow Home Value Index, Census Bureau building permits. Jobless claims aren’t published by county.' : '') +
+      ' Blue dot = stronger than the comparison, red = weaker.'));
   }
-  paint(); showPanel(state.sel);
+  paint(); paintC(); showCounty(state.county); showPanel(zoomCode);
 };
 
 const CFG = {
@@ -487,7 +675,10 @@ async function load() {
     if (meta && meta.updated) document.getElementById('updated').textContent = 'Rewritten each week from the latest numbers and news. Last updated ' + new Date(meta.updated).toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'}) + '.';
     renderAll();
     Promise.all([get('state_data.json'), get('us_states_map.json')]).then(([sd, mp]) => {
-      window.buildUSMap(document.getElementById('usmap'), sd.rows, mp.rows, {});
+      window.buildUSMap(document.getElementById('usmap'), sd.rows, mp.rows, {loadCounties: (code) => {
+        const get = (u) => fetch(u + '?v=' + Date.now()).then((r) => { if (!r.ok) throw new Error(u); return r.json(); });
+        return Promise.all([get('data/county_shapes/' + code + '.json'), get('data/counties/' + code + '.json')]).then(([sh, cd]) => ({shapes: sh.rows, data: cd.rows}));
+      }});
     }).catch(() => { document.getElementById('usmap').textContent = 'The state map could not be loaded. Please refresh the page.'; });
     let w = window.innerWidth;
     window.addEventListener('resize', () => { if (Math.abs(window.innerWidth - w) > 30) { w = window.innerWidth; renderAll(); } });
