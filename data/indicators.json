@@ -1,12 +1,12 @@
 [
  {
   "id": "claims",
-  "value": 181000,
+  "value": 193000,
   "prior": null,
-  "as_of": "Week ending 2026-11-28",
+  "as_of": "Week ending 2026-12-05",
   "prior_as_of": null,
   "source": "U.S. Labor Department, initial jobless claims (FRED ICSA)",
-  "why": "Employers are holding on to workers: economists call it a \"low-hire, low-fire\" job market, where layoffs are rare but hiring is slow. Strong consumer demand has kept jobs steady despite the energy shock from the war with Iran."
+  "why": "Employers are holding on to workers: economists call it a \"low-hire, low-fire\" job market, where layoffs are rare but hiring is slow. Claims rose from a Thanksgiving-week low but have stayed near 200,000 since mid-September, despite the energy shock from the war with Iran."
  },
  {
   "id": "home_prices",
@@ -19,12 +19,12 @@
  },
  {
   "id": "yield_spread",
-  "value": 0.22,
-  "prior": 0.59,
-  "as_of": "2026-12-03",
-  "prior_as_of": "2025-12-04",
+  "value": 0.14,
+  "prior": 0.57,
+  "as_of": "2026-12-09",
+  "prior_as_of": "2025-12-09",
   "source": "10-year minus 2-year Treasury yield (FRED T10Y2Y)",
-  "why": "Short-term yields jumped as markets bet the Federal Reserve will raise rates to fight inflation. Much of that inflation comes from higher oil and fuel prices since the Iran war began in February 2026."
+  "why": "Short-term yields have risen as the Federal Reserve raises rates to fight inflation, which climbed after oil and fuel prices jumped when the Iran war began in February 2026. The Fed raised rates on December 9 and expects two more increases next year, squeezing the gap close to zero."
  },
  {
   "id": "permits",
@@ -37,21 +37,21 @@
  },
  {
   "id": "mortgage_rate",
-  "value": 7.21,
-  "prior": 6.19,
-  "as_of": "Week of 2026-12-03",
+  "value": 7.23,
+  "prior": 6.22,
+  "as_of": "Week of 2026-12-10",
   "prior_as_of": "Same week, 2025",
-  "source": "Freddie Mac 30-year fixed rate (FRED MORTGAGE30US)",
-  "why": "Mortgage rates follow the 10-year Treasury yield, which neared 5% as war-driven energy prices (Iran and Ukraine) pushed inflation up, the Fed signaled possible rate hikes, and heavy government and corporate borrowing added pressure. Rates had briefly dipped near 6% in February, before the Iran war."
+  "source": "Freddie Mac Primary Mortgage Market Survey, 30-year fixed rate (FRED MORTGAGE30US)",
+  "why": "Mortgage rates follow the 10-year Treasury yield, which has hovered near 5% as war-driven energy prices pushed inflation up and the government and companies borrowed heavily. The Federal Reserve raised its key rate again on December 9. Rates have stayed above 7% for 12 straight weeks, after dipping near 6% in February, before the Iran war."
  },
  {
   "id": "arm_share",
-  "value": 10.8,
+  "value": 11.2,
   "prior": null,
-  "as_of": "Oct 2026 average",
+  "as_of": "Nov 2026 average (weeks ending Nov 6-27)",
   "prior_as_of": null,
-  "source": "Mortgage Bankers Association, adjustable-rate share of applications",
-  "why": "With fixed rates near a three-year high, more buyers are choosing adjustable loans, whose starting rates are about a point lower, to keep monthly payments down."
+  "source": "Mortgage Bankers Association weekly applications survey, adjustable-rate share of applications (average of 4 weeks)",
+  "why": "With fixed rates above 7%, more buyers are choosing adjustable loans, whose starting rates are lower, to keep monthly payments down. The share reached 11.5% in late November, the highest in more than a year."
  },
  {
   "id": "delinquency",
@@ -64,12 +64,12 @@
  },
  {
   "id": "continuing_claims",
-  "value": 1730000,
-  "prior": 1932000,
-  "as_of": "Week ending 2026-11-21",
-  "prior_as_of": "Week ending 2025-11-22",
+  "value": 1661000,
+  "prior": 1894000,
+  "as_of": "Week ending 2026-11-28",
+  "prior_as_of": "Week ending 2025-11-29",
   "source": "U.S. Labor Department, continuing (insured unemployment) claims, seasonally adjusted (FRED CCSA)",
-  "why": "About 1.7 million people are still collecting unemployment benefits, down from about 1.9 million a year ago, so most people who lose a job are finding new work fairly quickly. The number ticked up in November, which is worth watching."
+  "why": "About 1.7 million people are still collecting unemployment benefits, down from about 1.9 million a year ago, so most people who lose a job are finding new work fairly quickly. The number dipped again in late November after rising earlier in the month."
  },
  {
   "id": "job_openings",
