@@ -120,7 +120,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
 <body>
 <div class="ck">
   <h1 class="ck-title">Economy check-up</h1>
-  <p class="ck-sub">Sixteen signs that show how the U.S. economy, housing market, job market and household budgets are doing. Each bar shows where the latest number sits between healthy and warning. Point at (or tap) any bar or chart for details.</p>
+  <p class="ck-sub">Eighteen signs that show how the U.S. economy, housing market, job market and household budgets are doing. Each bar shows where the latest number sits between healthy and warning. Point at (or tap) any bar or chart for details.</p>
   <nav class="ck-nav" aria-label="Jump to a section"><button type="button" data-go="synopsis">Summary</button><button type="button" data-go="economy">The economy</button><button type="button" data-go="mortgage-risk">Mortgage risk</button><button type="button" data-go="early-warning">Job market early warning</button><button type="button" data-go="household">Credit cards and savings</button><button type="button" data-go="states">State by state</button></nav>
 
   <section class="ck-syn" id="synopsis">
@@ -151,8 +151,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--sans);font-
   <div class="ck-grid" data-ids="claims,home_prices,yield_spread,permits,mortgage_rate"></div>
 
   <h2 class="ck-sec" id="mortgage-risk">Mortgage risk (the 2008 warning signs)</h2>
-  <p class="ck-secd">Before the 2008 crash, many loans reset to higher payments and homeowners fell behind. These two signs track whether that is happening again.</p>
-  <div class="ck-grid" data-ids="arm_share,delinquency"></div>
+  <p class="ck-secd">Before the 2008 crash, many loans reset to higher payments and homeowners fell behind. These four signs track whether that is happening again: risky loans, missed payments, serious defaults and foreclosures.</p>
+  <div class="ck-grid" data-ids="arm_share,delinquency,mortgage_defaults,foreclosures"></div>
 
   <h2 class="ck-sec" id="early-warning">Early warning: the job market</h2>
   <p class="ck-secd">Companies usually stop hiring, cut temp workers and trim hours before they lay people off. These four signs can show trouble months before layoffs do.</p>
@@ -498,6 +498,8 @@ const CFG = {
   mortgage_rate: {min: 3, max: 8, cuts: [['ok', 5], ['warn', 7], ['bad', 8]], words: {ok: 'Affordable', warn: 'Elevated', bad: 'Expensive'}, fmt: (v) => v.toFixed(2) + '%'},
   arm_share:     {min: 0, max: 40, cuts: [['ok', 10], ['warn', 20], ['bad', 40]], words: {ok: 'Low', warn: 'Moderate', bad: 'High'}, fmt: (v) => v.toFixed(1) + '%', ref: 35, refLabel: '35%'},
   delinquency:   {min: 2, max: 8, cuts: [['ok', 4], ['warn', 6], ['bad', 8]], words: {ok: 'Low', warn: 'Elevated', bad: 'High'}, fmt: (v) => v.toFixed(2) + '%'},
+  mortgage_defaults: {min: 300000, max: 1600000, cuts: [['ok', 650000], ['warn', 1000000], ['bad', 1600000]], words: {ok: 'Normal', warn: 'Elevated', bad: 'High'}, fmt: (v) => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.round(v / 1000) + 'K'},
+  foreclosures:  {min: 100000, max: 1000000, cuts: [['ok', 350000], ['warn', 600000], ['bad', 1000000]], words: {ok: 'Normal', warn: 'Rising', bad: 'High'}, fmt: (v) => v >= 1e6 ? (v / 1e6).toFixed(2) + 'M' : Math.round(v / 1000) + 'K'},
   continuing_claims: {min: 1400000, max: 3000000, cuts: [['ok', 2000000], ['warn', 2400000], ['bad', 3000000]], words: {ok: 'Finding work', warn: 'Slower to rehire', bad: 'Stuck jobless'}, fmt: (v) => (v / 1e6).toFixed(2) + 'M'},
   job_openings:  {min: 4000000, max: 10000000, cuts: [['bad', 5500000], ['warn', 6800000], ['ok', 10000000]], words: {ok: 'Plenty of openings', warn: 'Fewer openings', bad: 'Openings drying up'}, fmt: (v) => (v / 1e6).toFixed(1) + 'M'},
   temp_help:     {min: -10, max: 10, cuts: [['bad', -4], ['warn', 0], ['ok', 10]], words: {ok: 'Growing', warn: 'Shrinking', bad: 'Falling fast'}, fmt: (v) => (v > 0 ? '+' : '') + v.toFixed(1) + '%'},
@@ -516,6 +518,8 @@ const ABOUT = {
   mortgage_rate: {name: 'Mortgage rates', q: 'How expensive is it to borrow for a home? (30-year fixed)', ends: ['Cheap (3%)', 'Costly (8%)'], text: 'The average 30-year fixed mortgage rate. Higher rates make homes less affordable and slow down sales and building.'},
   arm_share: {name: 'Adjustable-rate loans', q: 'How many new loans could jump to higher payments later? (share of applications)', ends: ['0%', '40% of loans'], text: 'Share of new mortgage applications with adjustable rates, which can reset to higher payments later. It peaked at 35% in 2005, before the 2008 crash.'},
   delinquency: {name: 'Missed payments', q: 'How many homeowners are behind on their mortgage? (share of loans)', ends: ['2% behind', '8% behind'], text: 'Share of home loans with late payments. A rising number means more households are struggling to keep up.'},
+  mortgage_defaults: {name: 'Mortgage defaults', q: 'How many homeowners are seriously behind? (loans 90+ days late, not yet in foreclosure)', ends: ['Few defaults', 'Many defaults'], text: 'Number of home loans that are three or more payments behind but not yet in foreclosure. This is the usual definition of a mortgage default and the stage just before foreclosure. In September 2019, before the pandemic, about 488,000 loans were at this stage; in October 2010, during the housing crash, there were about 2.2 million.'},
+  foreclosures: {name: 'Homes in foreclosure', q: 'How many homes are going through foreclosure right now? (active foreclosures)', ends: ['Few foreclosures', 'Many foreclosures'], text: 'Number of home loans where the lender has started the legal process to take the home back and it has not yet been sold. The count is now the highest since early 2019, but as a share of all loans it is still below pre-pandemic levels; in October 2010, during the housing crash, about 2.1 million homes were in foreclosure.'},
   continuing_claims: {name: 'People still on unemployment', q: 'Are laid-off workers finding new jobs? (continuing jobless claims)', ends: ['Finding work fast', 'Stuck without work'], text: 'How many people keep collecting unemployment after their first week. If this climbs steadily, laid-off workers are having trouble finding new jobs, which often happens before layoffs spread.'},
   job_openings: {name: 'Job openings', q: 'Are employers still trying to hire? (open positions)', ends: ['Few openings', 'Many openings'], text: 'How many jobs employers are trying to fill. Companies usually stop posting jobs before they start laying people off, so a steady drop is an early warning.'},
   temp_help: {name: 'Temp-agency jobs', q: 'Are companies keeping their temporary workers? (change over one year)', ends: ['Cutting temps', 'Adding temps'], text: 'Change over one year in the number of people working through temp agencies. Businesses cut temps first when they expect slower times, so this often falls months before layoffs.'},

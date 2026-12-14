@@ -63,6 +63,24 @@
   "why": "Late payments are concentrated in FHA loans, which serve many first-time and lower-income buyers. Rising insurance, property taxes and everyday prices, plus stricter FHA rules for loan modifications, have pushed more of these borrowers behind."
  },
  {
+  "id": "mortgage_defaults",
+  "value": 579000,
+  "prior": 477000,
+  "as_of": "Sep 2026",
+  "prior_as_of": "Sep 2025",
+  "source": "ICE First Look at Mortgage Performance (loans 90 or more days past due but not in foreclosure, extrapolated to the whole U.S. market)",
+  "why": "Serious late payments are up about 21% from a year ago, driven mostly by FHA loans after changes to FHA's rules for helping struggling borrowers, and fewer behind-on-payment owners are catching up. They have eased about 5% since February, and as a share of all loans (1.04%) they are in line with 2017-2019."
+ },
+ {
+  "id": "foreclosures",
+  "value": 303000,
+  "prior": 222000,
+  "as_of": "Sep 2026",
+  "prior_as_of": "Sep 2025",
+  "source": "ICE First Look at Mortgage Performance (loans in active foreclosure, extrapolated to the whole U.S. market); 40,000 new foreclosure starts in September 2026",
+  "why": "Homes in foreclosure are up 37% from a year ago to the most since early 2019, as FHA and VA cases that were paused during and after the pandemic move through the system. Many involve loans made in 2022 or later. The share of loans in foreclosure is still below pre-pandemic levels."
+ },
+ {
   "id": "continuing_claims",
   "value": 1661000,
   "prior": 1894000,
