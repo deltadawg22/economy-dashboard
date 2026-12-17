@@ -1,12 +1,12 @@
 [
  {
   "id": "claims",
-  "value": 193000,
+  "value": 181000,
   "prior": null,
-  "as_of": "Week ending 2026-12-05",
+  "as_of": "Week ending 2026-12-12",
   "prior_as_of": null,
   "source": "U.S. Labor Department, initial jobless claims (FRED ICSA)",
-  "why": "Employers are holding on to workers: economists call it a \"low-hire, low-fire\" job market, where layoffs are rare but hiring is slow. Claims rose from a Thanksgiving-week low but have stayed near 200,000 since mid-September, despite the energy shock from the war with Iran."
+  "why": "Employers are holding on to workers: economists call it a \"low-hire, low-fire\" job market, where layoffs are rare but hiring is slow. Claims fell to a level last seen in 1969, though cyberattacks on unemployment systems in at least 17 states may have kept some people from filing, so economists expect a rebound."
  },
  {
   "id": "home_prices",
@@ -14,35 +14,35 @@
   "prior": null,
   "as_of": "Sep 2026 vs Sep 2025",
   "prior_as_of": null,
-  "source": "S&P Cotality Case-Shiller U.S. National Index, not seasonally adjusted (FRED CSUSHPINSA): 335.754 vs 328.938",
+  "source": "S&P Cotality Case-Shiller U.S. National Index, not seasonally adjusted (FRED CSUSHPINSA): 335.754 vs 328.877",
   "why": "High mortgage rates have thinned out buyers, but many owners with cheap older loans don't want to sell, so few homes are for sale. Those two forces roughly cancel out, leaving prices nearly flat."
  },
  {
   "id": "yield_spread",
-  "value": 0.14,
-  "prior": 0.57,
-  "as_of": "2026-12-09",
-  "prior_as_of": "2025-12-09",
+  "value": 0.19,
+  "prior": 0.67,
+  "as_of": "2026-12-16",
+  "prior_as_of": "2025-12-16",
   "source": "10-year minus 2-year Treasury yield (FRED T10Y2Y)",
   "why": "Short-term yields have risen as the Federal Reserve raises rates to fight inflation, which climbed after oil and fuel prices jumped when the Iran war began in February 2026. The Fed raised rates on December 9 and expects two more increases next year, squeezing the gap close to zero."
  },
  {
   "id": "permits",
-  "value": -8.7,
+  "value": -15.8,
   "prior": null,
-  "as_of": "Oct 2026 vs Oct 2025",
+  "as_of": "Nov 2026 vs Nov 2025",
   "prior_as_of": null,
   "source": "U.S. Census Bureau, building permits (FRED PERMIT)",
-  "why": "With mortgage rates above 7%, fewer people can afford a new home, so builders are pulling back, especially on single-family houses."
+  "why": "With mortgage rates above 7% and a glut of unsold new homes, builders are pulling back. Permits for single-family houses fell to their lowest since December 2022, and builder confidence dropped to a 15-year low in December."
  },
  {
   "id": "mortgage_rate",
-  "value": 7.23,
-  "prior": 6.22,
-  "as_of": "Week of 2026-12-10",
+  "value": 7.15,
+  "prior": 6.21,
+  "as_of": "Week of 2026-12-17",
   "prior_as_of": "Same week, 2025",
   "source": "Freddie Mac Primary Mortgage Market Survey, 30-year fixed rate (FRED MORTGAGE30US)",
-  "why": "Mortgage rates follow the 10-year Treasury yield, which has hovered near 5% as war-driven energy prices pushed inflation up and the government and companies borrowed heavily. The Federal Reserve raised its key rate again on December 9. Rates have stayed above 7% for 12 straight weeks, after dipping near 6% in February, before the Iran war."
+  "why": "Mortgage rates follow the 10-year Treasury yield, which is near 5% as war-driven energy prices pushed inflation up and the government and companies borrowed heavily. The rate slipped this week to its lowest in over a month but has stayed above 7% since late September, after dipping near 6% in February, before the Iran war."
  },
  {
   "id": "arm_share",
@@ -82,12 +82,12 @@
  },
  {
   "id": "continuing_claims",
-  "value": 1661000,
-  "prior": 1894000,
-  "as_of": "Week ending 2026-11-28",
-  "prior_as_of": "Week ending 2025-11-29",
+  "value": 1683000,
+  "prior": 1887000,
+  "as_of": "Week ending 2026-12-05",
+  "prior_as_of": "Week ending 2025-12-06",
   "source": "U.S. Labor Department, continuing (insured unemployment) claims, seasonally adjusted (FRED CCSA)",
-  "why": "About 1.7 million people are still collecting unemployment benefits, down from about 1.9 million a year ago, so most people who lose a job are finding new work fairly quickly. The number dipped again in late November after rising earlier in the month."
+  "why": "About 1.7 million people are still collecting unemployment benefits, down from about 1.9 million a year ago, so most people who lose a job are finding new work. But the typical time out of work rose to 12.2 weeks in November, a five-year high, so finding a job is taking longer."
  },
  {
   "id": "job_openings",
